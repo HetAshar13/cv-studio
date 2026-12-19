@@ -1,0 +1,127 @@
+{
+  "name": "Riley Chen",
+  "headline": "Data Analyst",
+  "profile": "Data analyst who helps operations teams plan deliveries. I paired **SQL** models with **Power BI** reports to show dispatchers which routes were falling behind and cut weekly reporting from **four hours to 25 minutes**.",
+  "contact": {
+    "phone": "+1 202 555 0148",
+    "email": "riley@example.com",
+    "location": "Portland, OR",
+    "work": "Open to relocation",
+    "github": "",
+    "linkedin": ""
+  },
+  "languages": [
+    {
+      "title": "English",
+      "detail": "Native"
+    },
+    {
+      "title": "Spanish",
+      "detail": "Professional working proficiency"
+    }
+  ],
+  "certificates": [
+    {
+      "title": "Applied Data Visualization",
+      "detail": "Example College · June 2025"
+    },
+    {
+      "title": "Foundations of Statistics",
+      "detail": "Example College · April 2024"
+    }
+  ],
+  "skills": [
+    {
+      "title": "Analysis",
+      "detail": "SQL | Python | pandas | NumPy | Excel | descriptive statistics"
+    },
+    {
+      "title": "Reporting",
+      "detail": "Power BI | DAX | Power Query | dashboard design | accessibility"
+    },
+    {
+      "title": "Data modeling",
+      "detail": "PostgreSQL | DuckDB | dbt | dimensional modeling | data quality"
+    },
+    {
+      "title": "Delivery",
+      "detail": "Git | pytest | scheduled reporting | release notes | data dictionaries"
+    },
+    {
+      "title": "Communication",
+      "detail": "Requirements gathering | staff training | chart design | written briefs"
+    }
+  ],
+  "education": [
+    {
+      "title": "BSc | Applied Mathematics",
+      "subtitle": "Example College · 2019 - 2023",
+      "courses": [
+        "Statistical Modeling",
+        "Operations Research",
+        "Databases",
+        "Time Series"
+      ],
+      "thesis": "**Capstone:** Forecasting grocery demand with seasonal baselines and rolling evaluations."
+    }
+  ],
+  "experience": [
+    {
+      "title": "Operations Data Analyst",
+      "subtitle": "Example Parcel Cooperative · 2024 - Present",
+      "bullets": [
+        "Replaced six spreadsheets with a **Power BI** delivery report. Weekly preparation fell from **four hours to 25 minutes**, freeing dispatchers to investigate late routes.",
+        "Joined scan events from **12 depots** in PostgreSQL. Checked duplicate tracking numbers and out-of-order scans before publishing each daily refresh.",
+        "Worked with route planners to define on-time delivery. Documented how to handle missed scans, split orders and parcels that crossed midnight.",
+        "Taught **18 dispatchers** to drill into delay reasons by depot and compare the latest week with a rolling four-week average.",
+        "Introduced a reconciliation step that compared report totals with each depot manifest and surfaced missing files before the daily briefing."
+      ]
+    },
+    {
+      "title": "Reporting Assistant",
+      "subtitle": "Example Food Network · 2023 - 2024",
+      "bullets": [
+        "Used **Python and pandas** to reconcile weekly inventory counts across eight sites. Flagged differences in units before staff placed new orders.",
+        "Created a delivery calendar in Excel that showed volunteers which collection slots still needed coverage.",
+        "Worked with site managers to standardize product names. Reduced the weekly exception list from **62 items to 14** during a six-week pilot."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Delivery reliability dashboard",
+      "subtitle": "Independent project · 2025",
+      "bullets": [
+        "Generated **50,000 synthetic deliveries** with different weekday and weekend patterns to test a new route comparison dashboard.",
+        "Built a **dbt** model that kept the most recent valid scan for each parcel. Added tests for missing routes and invalid delivery dates.",
+        "Compared late delivery rates by volume band so a single late parcel would not distort comparisons between large and small depots."
+      ]
+    },
+    {
+      "title": "Demand forecasting study",
+      "subtitle": "Example College · 2023",
+      "bullets": [
+        "Compared a seasonal baseline with a **linear regression** model using 12 rolling validation windows. Measured errors in units so store managers could interpret the results.",
+        "Reported forecast errors separately for holidays and regular weeks. The comparison showed where additional calendar features were useful."
+      ]
+    },
+    {
+      "title": "Community pantry map",
+      "subtitle": "Volunteer project · 2023",
+      "bullets": [
+        "Combined opening hours and transit schedules in **DuckDB** to identify neighborhoods with limited access to evening collection slots.",
+        "Published a printable summary with plain-language notes on service gaps for volunteers without access to the interactive map."
+      ]
+    }
+  ],
+  "headings": {
+    "contact": "CONTACT",
+    "languages": "LANGUAGES",
+    "certificates": "CERTIFICATES",
+    "skills": "SKILLS",
+    "education": "EDUCATION",
+    "experience": "EXPERIENCE",
+    "projects": "PROJECTS"
+  },
+  "privacy": ""
+}

@@ -1,0 +1,14 @@
+{
+  "name": "cv-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two one-page CV layouts and an offline editor from a single profile.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node scripts/build.cjs --demo",
+    "sample": "node scripts/build.cjs example.json output/sample.pdf"
+  }
+}

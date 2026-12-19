@@ -1,0 +1,21 @@
+# Keep real profiles, application drafts and exports outside tracked source.
+/private/
+/output/
+/dist/
+*.pdf
+*.html
+!cv-studio.html
+!src/editor.html
+*.json
+!example.json
+!assets/fonts.json
+!package.json
+*.zip
+*.jpeg
+*.jpg
+*.png
+!docs/*.png
+.env*
+node_modules/
+.DS_Store
+__pycache__/

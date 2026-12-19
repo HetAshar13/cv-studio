@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV Studio</title>
+<style>
+:root{color-scheme:light;--ink:#172e32;--muted:#51696e;--accent:#22666a;--line:#d5dfde;--paper:#fff;--fog:#f3f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif;height:100dvh;display:flex;flex-direction:column}
+header,.row,.actions,.tools,.flag{display:flex;align-items:center;gap:9px}
+header{padding:16px 3.2vw;justify-content:space-between;border-bottom:1px solid var(--line);background:white;flex-wrap:wrap}
+.logo{width:37px;height:37px;margin-right:4px}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px;letter-spacing:-.7px}h2{font-size:24px;letter-spacing:-.7px}h3{font-size:14px}
+p,small{color:var(--muted);font-size:13px}
+button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #bacdca;border-radius:7px;padding:9px 11px;max-width:100%}
+button{cursor:pointer;font-weight:600;font-size:13px;transition:background .15s}
+button:hover{background:#e8f3f2}button:disabled{opacity:.42;cursor:default}
+.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover{background:#174d51}
+:focus-visible{outline:3px solid #8cc9c8;outline-offset:1px}
+main{display:grid;grid-template-columns:clamp(390px,42%,720px) 1fr;min-height:0;flex:1}
+aside{display:flex;flex-direction:column;background:white;border-right:1px solid var(--line);min-height:0}
+#form{overflow-y:auto;flex:1;padding:20px 2.7vw 45px}
+.between{justify-content:space-between}
+#nav{padding:18px 2.7vw 15px;border-bottom:1px solid var(--line)}
+#nav select{width:100%;font-size:16px;font-weight:600;background:var(--fog)}
+#nav p{margin-top:9px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+input,textarea{width:100%;font-weight:400;font-size:15px;line-height:1.55;display:block;padding:10px 12px}
+textarea{resize:vertical;min-height:68px;field-sizing:content;max-height:420px}
+.tools{gap:4px}.tools button{padding:4px 8px;font-size:13px}
+.remove{color:#96432b}
+.card{border-top:1px solid var(--line);margin:23px 0 10px;padding-top:20px}
+.card h3{color:var(--accent)}
+.item{margin:14px 0 8px}.item label{margin:0}.item textarea,.item input{margin-top:5px}
+.add{color:var(--accent);background:var(--fog);margin-top:8px}
+#view{display:flex;flex-direction:column;min-height:0;padding:16px 2vw 18px;gap:12px;background:#e6eeed}
+#status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#1c5f54}
+#status:before{content:'';width:8px;height:8px;flex-shrink:0;border-radius:100%;background:currentColor}
+#status.error{color:#923513}
+#preview{width:100%;height:100%;min-height:0;flex:1;border:0;border-radius:6px;background:#d1dcdb}
+#status.error+iframe{opacity:.38}
+#file{font-size:13px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 2px;width:170px;color:var(--muted)}
+#guide{background:#edf5f4;border-radius:8px;padding:14px;margin-top:22px}
+#guide p{margin:6px 0}#guide button{margin-top:4px}
+.actions{flex-wrap:wrap}.muted{color:var(--muted);font-size:12px}
+footer{padding:10px 2.7vw;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(max-width:850px){body{height:auto}main{display:block}#form{max-height:62vh}#view{height:94vh}#nav,#form,footer{padding-left:18px;padding-right:18px}.actions{gap:6px}header{gap:12px}#file{width:150px}}
+#editable{border-color:var(--accent);color:var(--accent)}
+#nav select{min-width:0}#nav button{padding-inline:9px}
+header{padding-block:12px}.actions{justify-content:flex-end}
+input,textarea{overflow-wrap:anywhere}
+#guide{padding:16px 18px}#guide h3{margin:0 0 4px}#guide p{line-height:1.55}
+#status.error+iframe{visibility:hidden}
+#preview{max-width:100%}#view{min-width:0}
+#state{min-height:44px}
+@media(min-width:851px) and (max-width:1100px){header{padding:9px 16px}.actions{gap:4px}.actions button{font-size:12px;padding:8px}#file{width:128px}}
+@media(max-width:850px){.actions{justify-content:flex-start}.actions button{padding:8px;font-size:12px}#nav .row{gap:5px}#nav button{padding-inline:7px}#nav select{font-size:14px}}
+.switch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.switch .tools{display:flex;gap:0}.switch button{min-width:60px;font-size:13px;border-radius:0;padding:7px 12px}.switch button:first-child{border-radius:8px 0 0 8px}.switch button:last-child{border-radius:0 8px 8px 0}.switch button[aria-pressed=true]{background:#20555c;border-color:#20555c;color:white}#status{flex:1;min-width:160px}.stylePanel select{display:block;width:100%;margin-bottom:10px}.stylePanel h3{margin:14px 0 7px}.stylePanel h3:first-child{margin-top:0}.stylePanel p{margin:8px 0}.stylePanel input[type=color]{height:40px;width:62px;padding:4px;flex-shrink:0}.stylePanel .orderRow{border-bottom:1px solid var(--line);font-size:14px;padding:6px 0}.stylePanel .orderRow button{font-size:16px;padding:3px 11px}.stylePanel .add{margin:18px 0 6px}
+</style></head>
+<body>
+<header>
+ <div class="row"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#22666a"/><path d="M11 9h6v22h-6zM20 9h9v3h-9zM20 16h9v2h-9zM20 21h7v2h-7zM20 26h9v2h-9z" fill="#fff"/></svg><div><h1>CV Studio</h1><p>Offline editor</p></div></div>
+ <div class="actions"><input id="file" value="My-CV" aria-label="Export filename" title="Export filename, without extension"><button id="open">Open JSON</button><input id="upload" type="file" accept=".json,application/json" hidden style="display:none"><button id="save">Save JSON</button><button id="editable" title="Download a standalone editor with this CV inside">Save editable copy</button><button id="pdf" class="primary">Export PDF ↓</button></div>
+</header>
+<main>
+ <aside>
+  <div id="nav"><div class="row"><select id="section" aria-label="Choose a CV section"></select><button id="undo" title="Undo last edit">Undo</button><button id="redo" disabled>Redo</button><button id="reset">Reset</button></div><p>Select a section to edit. Use **bold** or select text and press Ctrl+B.</p></div>
+  <div id="form"></div>
+  <footer id="state">Save an editable copy to reopen your changes offline.</footer>
+ </aside>
+ <section id="view"><div class="switch"><div id="status" role="status"></div><div class="tools"><button id="signature" aria-pressed="true">Signature</button><button id="ats" aria-pressed="false">ATS</button></div></div><iframe title="Generated CV preview" id="preview"></iframe><div class="row between"><p id="tip">Preview uses the same PDF as export.</p><div class="tools"><button id="fit" disabled>Fit page</button><button id="wide">Fit width</button></div></div></section>
+</main>
+<script type="application/json" id="master">null</script>
+<script type="application/json" id="assets">null</script>
+<script type="application/json" id="basename">null</script>
+<script type="text/plain" id="license">Copyright 2019 The Karla Project Authors (https://github.com/googlefonts/karla)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</script>
+<script>
+"use strict";
+// All layout distances are in PDF points measured down from the top of the page.
+/* ENGINE */
+const pristine='<!doctype html>\n'+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id);
+const master=JSON.parse($('master').textContent),assets=JSON.parse($('assets').textContent);
+const originalName=JSON.parse($('basename').textContent);$('file').setAttribute('value',originalName);
+$('file').value=originalName;
+const redoList=[];
+let cv=structuredClone(master),historyList=[],pending=null,timer,url,blob,dirty=false;
+const menu={profile:'Name & profile',education:'Education',experience:'Experience',projects:'Projects',languages:'Languages',certificates:'Certificates',skills:'Skills',contact:'Contact',headings:'Section headings'};
+const labels={name:'Full name',profile:'Profile',title:'Title',detail:'Details',subtitle:'Organisation and dates',work:'Availability or work status',linkedin:'LinkedIn',github:'GitHub',grade:'Grade',thesis:'Thesis'};
+const singular={languages:'Language',skills:'Skill group',certificates:'Certificate',experience:'Role',projects:'Project',education:'Degree',bullets:'Bullet',courses:'Course'};
+const form=$('form'),section=$('section');
+for(const [k,v] of Object.entries(menu))section.add(new Option(v,k));
+function el(parent,tag,txt,cls){
+ const a=document.createElement(tag);if(txt)a.textContent=txt;if(cls)a.className=cls;parent.append(a);return a;
+}
+function button(parent,label,fn,cls){const b=el(parent,'button',label,cls);b.onclick=fn;return b;}
+function name(){return $('file').value.trim().replace(/[^a-zA-Z0-9._ -]/g,'-')||'My-CV';}
+function status(s,err=false){$('status').textContent=s;$('status').className=err?'error':'';}
+let zoom='Fit',atsMode=false;
+for(const key of ['signature','ats'])$(key).onclick=()=>{
+ atsMode=key==='ats';
+ for(const id of ['signature','ats'])$(id).setAttribute('aria-pressed',String(key===id));
+ preview();
+};
+function changeView(wide){
+ zoom=wide?'FitH':'Fit';
+ $('wide').disabled=wide;$('fit').disabled=!wide;
+ if(blob)preview();
+}
+$('wide').onclick=()=>changeView(true);
+$('fit').onclick=()=>changeView(false);
+function preview(){
+ clearTimeout(timer);
+ try{
+  const {bytes,reports,wraps}=compose(cv,assets,atsMode);
+  blob=new Blob([bytes],{type:'application/pdf'});
+  const sparse=reports.filter(r=>r.remaining>10).map(r=>r.label.toLowerCase());
+  const weak=wraps.find(w=>w.count<2||w.ratio<.35);
+  status('1 page · A4 · '+(weak?'Rewrite short ending near “'+weak.lines.at(-1).slice(0,30)+'”':sparse.length?'Room for more evidence in '+sparse.join(' and '):'Spacing balanced'));
+  if(navigator.pdfViewerEnabled!==false){
+   let last=url;url=URL.createObjectURL(blob);$('preview').src=url+'#view='+zoom+'&toolbar=0&navpanes=0';
+   if(last)setTimeout(()=>URL.revokeObjectURL(last),3000);
+  }else{$('tip').textContent='PDF preview is disabled in this browser. Export the PDF to view it.';}
+  $('pdf').disabled=false;
+ }catch(e){status(e.message+' PDF export paused.',true);$('pdf').disabled=true;blob=null;}
+ $('undo').disabled=!historyList.length;$('redo').disabled=!redoList.length;
+}
+function push(){redoList.length=0;historyList.push(structuredClone(cv));if(historyList.length>80)historyList.shift();}
+function changed(){
+ $('redo').disabled=!redoList.length;
+ dirty=true;$('state').textContent='Unsaved changes. Choose Save editable copy before closing.';
+ $('undo').disabled=false;$('pdf').disabled=true;blob=null;clearTimeout(timer);timer=setTimeout(preview,360);
+}
+function mutate(fn){push();fn();draw();changed();preview();}
+function tools(head,list,i){
+ let t=el(head,'div','','tools');
+ for(let d of [-1,1]){
+  let b=button(t,d<0?'↑':'↓',()=>mutate(()=>{[list[i+d],list[i]]=[list[i],list[i+d]];}));
+  b.title=d<0?'Move up':'Move down';b.setAttribute('aria-label',b.title);b.disabled=i+d<0||i+d>=list.length;
+ }
+ button(t,'Remove',()=>mutate(()=>list.splice(i,1)),'remove');
+}
+let count;
+function field(parent,obj,key,multi=false,custom='',head=null){
+ let id='f'+(++count);
+ const label=el(head||parent,'label',custom||labels[key]||key[0].toUpperCase()+key.slice(1));label.htmlFor=id;
+ const a=el(parent,multi?'textarea':'input');a.id=id;a.value=obj[key]??'';
+ if(multi)a.rows=2;
+ a.onkeydown=e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){
+   e.preventDefault();let i=a.selectionStart,j=a.selectionEnd;if(i===j)return;
+   let t=a.value.slice(i,j);
+   if(i>=2&&a.value.slice(i-2,i)==='**'&&a.value.slice(j,j+2)==='**'){i-=2;j+=2;}
+   else if(t.startsWith('**')&&t.endsWith('**'))t=t.slice(2,-2);
+   else t='**'+t+'**';
+   a.setRangeText(t,i,j,'select');a.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+ };
+ a.oninput=()=>{
+  if(pending!==a){push();pending=a;}
+  obj[key]=a.value;changed();
+ };
+ a.onblur=()=>{pending=null;};
+}
+// Design is available from the section selector or the #customize shortcut.
+function designMenu(){
+ if(!section.querySelector('option[value="design"]')){
+  section.add(new Option('Customize design','design'));
+ }
+}
+window.addEventListener('hashchange',()=>{designMenu();if(location.hash==='#customize'){section.value='design';draw(true);}});
+function showDesign(){
+ const d=designFor(cv.design);
+ const box=el(form,'div','','stylePanel');
+ el(box,'h3','Design for this CV');
+ el(box,'p','Changes stay in this copy. Save editable copy to keep your choices.');
+ function set(key,value){mutate(()=>{cv.design={...cv.design,[key]:value};});}
+ function control(key,label,choices){
+  const l=el(box,'label',label);l.htmlFor='style-'+key;
+  const input=el(box,'select');input.id=l.htmlFor;
+  for(const [text,value] of choices)input.add(new Option(text,value));
+  input.value=String(d[key]);input.onchange=()=>set(key,key==='scale'?Number(input.value):input.value);
+ }
+ control('font','Font',['Karla','DejaVu Sans','DejaVu Serif'].map(x=>[x,x]));
+ control('scale','Text size',Array.from({length:11},(_,i)=>[String(i+95)+'%'+(i===5?' · Original':''),i+95]));
+ const label=el(box,'label','Accent color');label.htmlFor='style-accent';
+ const colorRow=el(box,'div','','row');
+ const picker=el(colorRow,'input');picker.type='color';picker.id=label.htmlFor;picker.value=d.accent;
+ const hex=el(colorRow,'input');hex.value=d.accent;hex.setAttribute('aria-label','Hex color');hex.maxLength=7;
+ const error=el(box,'p');error.setAttribute('role','alert');error.style.color='#9b372b';
+ function pick(v){
+  try{const c=designFor({accent:v.trim()});set('accent',c.accent);}
+  catch(e){error.textContent=e.message;picker.value=d.accent;hex.value=d.accent;}
+ }
+ picker.onchange=()=>pick(picker.value);hex.onchange=()=>pick(hex.value);
+ control('sidebar','Sidebar in Signature',[['Left','left'],['Right','right']]);
+ for(const k of ['main','side']){
+  el(box,'h3',k==='main'?'Main section order':'Sidebar section order');
+  d[k].forEach((item,i)=>{
+   const row=el(box,'div','','row between orderRow');
+   el(row,'span',menu[item]);
+   const buttons=el(row,'div','','tools');
+   for(const direction of [-1,1]){
+    const j=i+direction;
+    const b=button(buttons,direction<0?'↑':'↓',()=>{
+     const order=d[k].slice();[order[i],order[j]]=[order[j],order[i]];set(k,order);
+    });
+    b.disabled=j<0||j>=d[k].length;
+    b.setAttribute('aria-label','Move '+menu[item]+(direction<0?' up':' down'));
+   }
+  });
+ }
+ button(box,'Restore original design',()=>mutate(()=>{cv.design={};}),'add');
+ el(box,'p','Your wording is preserved. If text no longer fits, shorten it or choose a smaller size. Check both previews before exporting.');
+}
+function draw(top=false){
+ designMenu();
+ const pos=top?0:form.scrollTop;form.replaceChildren();count=0;pending=null;
+ const k=section.value;
+ if(k==='design'){showDesign();}else if(k==='profile'){
+  field(form,cv,'name');field(form,cv,'headline',false,'Target role');field(form,cv,'profile',true);
+  const label=el(form,'label','Square RGB JPEG · optional · up to 300 KB');
+  const pic=el(form,'input');pic.type='file';pic.accept='image/jpeg';pic.id='portrait';label.htmlFor=pic.id;
+  pic.onchange=async()=>{
+    const file=pic.files[0];if(!file)return;
+    try{
+      if(file.type!=='image/jpeg'||file.size>300000)throw Error('Choose a JPEG up to 300 KB.');
+      const bitmap=await createImageBitmap(file);
+      const size=bitmap.width, height=bitmap.height;bitmap.close();if(size!==height)throw Error('Choose a square JPEG.');
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const chunks=[];for(let i=0;i<bytes.length;i+=4096)chunks.push(String.fromCharCode(...bytes.slice(i,i+4096)));
+      const photo={size,data:btoa(chunks.join(''))};
+      validateShape({...cv,photo});
+      mutate(()=>{cv.photo=photo;});
+    }catch(error){alert(error.message);}
+  };
+  if(cv.photo)button(form,'Remove portrait',()=>mutate(()=>{delete cv.photo;}),'remove');
+  field(form,cv,'privacy',true,'Optional footer');
+  const box=el(form,'div');box.id='guide';
+  el(box,'h3','Make a quick revision');
+  el(box,'p','Select Projects or Experience above. Use the arrows to reorder entries. The preview updates as you type.');
+  el(box,'h3','Keep your edits');
+  el(box,'p','Save editable copy creates an HTML file with your changes inside. Open it again in Chrome or Edge. Save JSON keeps a small source file for AI edits.');
+  el(box,'h3','Ready to apply?');
+  el(box,'p','Choose Signature or ATS above the preview, then Export PDF. Both layouts share your edits. Keep your editable files private. A supplied photo is embedded as-is, including its metadata.');
+  const prompt='Use $cv-studio with this job description. Return the signature PDF, ATS PDF and editable HTML. Recommend which PDF to submit and explain why for this application. Flag any gaps privately.';
+  let b=button(box,'Copy prompt for a new job',async()=>{try{await navigator.clipboard.writeText(prompt);b.textContent='Copied';}catch{let t=el(box,'textarea');t.value=prompt;t.select();b.textContent='Press Ctrl+C';}});
+ }else if(k==='contact'||k==='headings'){
+  for(let key of Object.keys(master[k]))field(form,cv[k],key);
+ }else{
+  const list=cv[k],pair=['languages','skills','certificates'].includes(k),edu=k==='education';
+  list.forEach((v,i)=>{
+   let a=el(form,'div','','card'),h=el(a,'div','','row between');if(!i)a.style.cssText='margin-top:0;border:0;padding-top:0';
+   el(h,'h3',singular[k]+' '+(i+1));tools(h,list,i);
+   field(a,v,'title');field(a,v,pair?'detail':'subtitle',pair);
+   if(edu)field(a,v,'grade');else if(!pair)field(a,v,'link',false,'Project URL · optional');
+   if(!pair){
+    let prop=edu?'courses':'bullets';
+    const items=v[prop]??[];
+    items.forEach((item,j)=>{
+     let row=el(a,'div','','item'),head=el(row,'div','','row between');
+     field(row,items,j,!edu,singular[prop]+' '+(j+1),head);tools(head,items,j);
+    });
+    button(a,'+ Add '+singular[prop].toLowerCase(),()=>mutate(()=>{v[prop]=items;items.push('');}),'add');
+    if(edu)field(a,v,'thesis',true);
+   }
+  });
+  button(form,'+ Add '+singular[k].toLowerCase(),()=>{mutate(()=>list.push(pair?{title:'',detail:''}:edu?{title:'',subtitle:'',courses:[]}:{title:'',subtitle:'',bullets:[]}));form.scrollTop=form.scrollHeight;},'add');
+ }
+ form.scrollTop=pos;
+}
+function download(data,ext){
+ const u=URL.createObjectURL(data),a=el(document.body,'a');a.href=u;a.download=name()+ext;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+$('pdf').onclick=()=>{if(blob)download(blob,atsMode?'-ATS.pdf':'.pdf');};
+$('save').onclick=()=>{pending=null;download(new Blob([JSON.stringify(cv,null,2)+'\n'],{type:'application/json'}),'.json');dirty=false;$('state').textContent='JSON download requested. Reopen that file to continue editing.';};
+$('editable').onclick=()=>{
+ const page=makeEditor(pristine,cv,assets,name());
+ download(new Blob([page],{type:'text/html;charset=utf-8'}),'.html');
+ dirty=false;pending=null;$('state').textContent='Editable copy requested. Check Downloads before closing.';
+};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('editable').click();}});
+function travel(from,to){if(!from.length)return;to.push(structuredClone(cv));cv=from.pop();draw();changed();preview();}
+$('undo').onclick=()=>travel(historyList,redoList);
+$('redo').onclick=()=>travel(redoList,historyList);
+$('reset').onclick=()=>{if(confirm('Restore the original CV in this editor?'))mutate(()=>{cv=structuredClone(master);$('file').value=originalName;});};
+section.onchange=()=>draw(true);
+$('open').onclick=()=>$('upload').click();
+$('upload').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(f.size>500000)throw Error('Choose a CV JSON file under 500 KB.');
+  const next=parseCV(await f.text());
+  if(dirty&&!confirm('Open this version and replace the current edits?'))return;
+  push();cv=next;dirty=false;$('file').value=f.name.replace(/\.json$/i,'');draw(true);preview();$('state').textContent='Opened '+f.name;
+ }catch(err){alert('Cannot open this file. '+err.message);}finally{e.target.value='';}
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+designMenu();
+if(location.hash==='#customize')section.value='design';
+draw();preview();
+</script></body></html>

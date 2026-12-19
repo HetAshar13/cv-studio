@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+cv-studio.html linguist-generated=true
+assets/fonts.json linguist-generated=true
