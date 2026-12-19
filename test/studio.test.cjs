@@ -76,3 +76,63 @@ test('exports are protected against accidental overwrites',()=>{
   fs.rmdirSync(dir);
  }
 });
+const {init,current,apply,guard,checkDraft}=require('../scripts/profile.cjs');
+
+test('both layouts keep clean line endings and aligned bullets across fonts',()=>{
+ for(const font of ['Karla','DejaVu Sans','DejaVu Serif']){
+  for(const ats of [false,true]){
+   const c=copy();
+   c.design={font,sidebar:'right'};
+   const {wraps,problems}=compose(c,assets,ats);
+   assert.deepEqual(problems,[]);
+   assert(wraps.some(w=>w.key==='bullet'));
+   for(const w of wraps){
+    assert(w.lines.every(line=>!(/^[|·]|[|·]$/.test(line))));
+    assert(w.count>=2);
+    if(w.key==='bullet')assert.equal(w.start,ats?38:17.5);
+    if(w.justify)assert(w.gaps.slice(0,-1).every(g=>g>=-.4&&g<2.4));
+   }
+  }
+ }
+});
+
+test('rejects broken spacing and list separators before creating files',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-spacing-'));
+ const src=path.join(dir,'draft.json');
+ t.after(()=>{fs.unlinkSync(src);fs.rmdirSync(dir);});
+ for(const value of ['Reports |','SQL | '+'W'.repeat(18)+' | Forecasts']){
+  const c=copy();c.skills[0].detail=value;
+  fs.writeFileSync(src,JSON.stringify(c));
+  assert.throws(()=>writeFiles(src,path.join(dir,'resume.pdf')),/separator|short line|word spacing/);
+  assert.deepEqual(fs.readdirSync(dir),['draft.json']);
+ }
+});
+
+test('private context starts empty and protects changes from stale drafts',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-records-'));
+ const db=init(dir);
+ t.after(()=>{
+  fs.unlinkSync(path.join(dir,'private','records.json'));
+  fs.rmdirSync(path.join(dir,'private'));fs.rmdirSync(dir);
+ });
+ assert.deepEqual(current(dir),db);
+ assert.throws(()=>init(dir),/EEXIST/);
+ const id='map';
+ const change=(d,action,fields)=>apply(d,{revision:d.revision,operations:[{action,id,...(fields?{fields}:{})}]});
+ const added=change(db,'add',{kind:'project',title:'Community pantry map',aliases:['Evening access study'],
+  source:{type:'Example notes'},scope:'Volunteer contribution',evidence:['Checked transit schedules'],
+  keywords:['transit'],bullet_options:['Check source again']});
+ const revised=change(added,'update',{evidence:['Checked opening hours']});
+ assert(!revised.projects[0].bullet_options);
+ assert.throws(()=>apply(revised,{revision:1,operations:[]}),/Stale/);
+ const retired=change(revised,'retire');
+ fs.writeFileSync(path.join(dir,'private','records.json'),JSON.stringify(retired));
+ assert.throws(()=>checkDraft(sample,dir),/inactive context/);
+ assert.throws(()=>guard({profile:'Evening access study'},retired),/inactive context/);
+ const restored=change(retired,'restore');
+ guard(sample,restored);
+ const deleted=change(restored,'delete');
+ assert.throws(()=>guard(sample,deleted),/inactive context/);
+ assert(!JSON.stringify(deleted).includes('Community pantry map'));
+ assert(!JSON.stringify(deleted).includes('opening hours'));
+});

@@ -204,16 +204,16 @@ $('fit').onclick=()=>changeView(false);
 function preview(){
  clearTimeout(timer);
  try{
-  const {bytes,reports,wraps}=compose(cv,assets,atsMode);
+  const {bytes,reports,problems}=compose(cv,assets,atsMode);
   blob=new Blob([bytes],{type:'application/pdf'});
   const sparse=reports.filter(r=>r.remaining>10).map(r=>r.label.toLowerCase());
-  const weak=wraps.find(w=>w.count<2||w.ratio<.35);
-  status('1 page · A4 · '+(weak?'Rewrite short ending near “'+weak.lines.at(-1).slice(0,30)+'”':sparse.length?'Room for more evidence in '+sparse.join(' and '):'Spacing balanced'));
+  const weak=problems[0];
+  status('1 page · A4 · '+(weak?weak+' · Export paused':sparse.length?'Room for more evidence in '+sparse.join(' and '):'Spacing balanced'));
   if(navigator.pdfViewerEnabled!==false){
    let last=url;url=URL.createObjectURL(blob);$('preview').src=url+'#view='+zoom+'&toolbar=0&navpanes=0';
    if(last)setTimeout(()=>URL.revokeObjectURL(last),3000);
   }else{$('tip').textContent='PDF preview is disabled in this browser. Export the PDF to view it.';}
-  $('pdf').disabled=false;
+  $('pdf').disabled=!!weak;if(weak)blob=null;
  }catch(e){status(e.message+' PDF export paused.',true);$('pdf').disabled=true;blob=null;}
  $('undo').disabled=!historyList.length;$('redo').disabled=!redoList.length;
 }

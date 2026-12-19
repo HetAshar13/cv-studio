@@ -44,7 +44,7 @@ function compose(cv, assets, ats=false) {
     title:{...normal,size:9.75,lead:10.5,bold:true,color:teal,justify:false},
     subtitle:{...normal,size:9.75,lead:10.5,justify:false},
     grade:normal,thesis:normal,courses:normal,
-    bullet:{...normal,x:207.234375,indent:210},
+    bullet:{...normal,x:209,indent:209},
     label:{...sub,bold:true,size:10,lead:11.3,justify:false},detail:sub
   };
   for(let k of ['contact',...left])styles[k]=heading(true);
@@ -101,54 +101,99 @@ function compose(cv, assets, ats=false) {
     }
     flush();
     if(s.one && rows.length>1)fail('Shorten '+key+' to fit a single line.');
-    // Measure real glyphs. Reflow only a weak ending or a split list.
-    // Preserve the line count, font, indentation and original word order.
+    // Plan from measured advances. Only the summary uses justification.
+    // Keep word order, allow a shorter layout if it fits without crowding.
     const cap=i=>s.end-(i?s.indent||s.x:s.x)+track;
     const tokens=r=>r.row.filter(w=>!['|','·'].includes(w.str)).length;
     const share=()=>rows.at(-1).len/cap(rows.length-1);
     const natural=share();
     const sep=w=>['|','·'].includes(w?.str);
-    if(rows.length>1 && rows.length<25 && (natural<.49||value.includes(' · ')||tokens(rows.at(-1))<2||
-       rows.some(r=>sep(r.row[0])||sep(r.row.at(-1))))){
-      const prefix=[0];
-      for(const w of list)prefix.push(prefix.at(-1)+w.width+space(w));
-      const width=(i,j)=>prefix[j]-prefix[i]-space(list[j-1]);
-      let prev=new Map([[0,{cost:0,path:[]}]]);
-      for(let n=0;n<rows.length;n++){
-        const next=new Map(),last=n===rows.length-1;
-        for(const [i,state] of prev){
-          for(let j=i+1;j<=list.length-(rows.length-n-1);j++){
-            const len=width(i,j),fill=len/cap(n);
-            if(len>cap(n)+.01)break;
-            if(last && j!==list.length)continue;
-            const count=j-i-Number(sep(list[i]))-Number(sep(list[j-1]));
-            const pair=list[j-1].str+' '+(list[j]?.str||'');
-            const split=/^(?:University of|Bachelor of|Master of|machine learning|data science|Power BI|GitHub Actions)$/i.test(pair);
-            const cost=state.cost+(split ? .08 : 0)+(!last && /[.!?]$/.test(list[j-1].str)?-.065:0)+(1-fill)**2*(last ? .83 : 1)
-              +(count<2?5:0)+(fill<.38?1:0)+(sep(list[i]) ? .20 : 0)+(sep(list[j-1]) ? .025 : 0) + (value.includes(" · ") && !last && !sep(list[j-1]) ? .10 : 0)
-              +(/^(?:and|in|of|for|a|the|with|to|on|at|as|from|by)$/i.test(list[j-1].str) ? .035 : 0);
-            if(!next.has(j)||next.get(j).cost>cost)
-              next.set(j,{cost,path:[...state.path,{row:list.slice(i,j),len}]});
-          }
-        }
-        prev=next;
+    if(rows.length>1 && rows.length<25){
+      const prefix=[0],nt=[0],letters=[0];
+      for(const w of list){
+        prefix.push(prefix.at(-1)+w.width+space(w));
+        nt.push(nt.at(-1)+Number(!sep(w)));
+        letters.push(letters.at(-1)+w.chars.length-1);
       }
-      rows=prev.get(list.length)?.path||rows;
+      const width=(i,j)=>prefix[j]-prefix[i]-space(list[j-1]);
+      const catalog=(key==='detail'||key==='courses')&&list.some(sep);
+      // A new physical row replaces its list separator. Never drop a list item.
+      // Let the last line run short before breaking an otherwise full line early.
+      const solve=height=>{
+        let prev=new Map([[0,{cost:0,path:[]}]]);
+        for(let n=0;n<height;n++){
+          const next=new Map(),last=n===height-1;
+          for(const [i,state] of prev){
+            for(let j=last?list.length:i+1;j<=list.length-(height-n-1);j++){
+              const len=width(i,j),fill=len/cap(n),room=cap(n)-len;
+              const spaces=j-i-1,chars=letters[j]-letters[i];
+              const count=nt[j]-nt[i];
+              if(room<-.01-s.size*(.032*spaces+((s.justify && !last) ? .012*chars : 0)))break;
+              if(!count||sep(list[i])||sep(list[j-1]))continue;
+              const boundary=catalog&&sep(list[j]),end=j+Number(boundary);
+              if(!last && end>=list.length)continue;
+              let cost=state.cost,spread=0,extra=Math.min(0,room/Math.max(1,spaces));
+              if(s.justify&&!last){
+                if(!spaces)continue;
+                spread=room<0?Math.max(-.012*s.size,Math.min(0,room+s.size*.022*spaces)/Math.max(1,chars)):
+                  Math.min(.027*s.size,Math.max(0,room-s.size*.082*spaces)/Math.max(1,chars));
+                extra=(room-spread*chars)/spaces;
+                cost+=(extra/s.size)**2*5+(spread/s.size)**2*55+Math.max(0,extra/s.size-.16)**2*110+(extra>s.size*.21?8:0);
+                if(catalog&&!boundary)cost+=.65;
+              }else{
+                const pair=list[j-1].str+' '+(list[j]?.str||'');
+                const split=/^(?:University of|Bachelor of|Master of|machine learning|data science|Power BI|GitHub Actions)$/i.test(pair);
+                cost+=last?3*Math.max(0,.40-fill)**2:(1-fill)**2;
+                if(!last){
+                  if(catalog&&!boundary)cost+=.43;
+                  if(split)cost+=.026;
+                  if(/[.!?]$/.test(list[j-1].str))cost-=.006;
+                  if(/^(?:and|in|of|for|a|the|with|to|on|at|as|from|by)$/i.test(list[j-1].str))cost+=.009;
+                }
+                if(room<0)cost+=.008;
+              }
+              if(count<2)cost+=12;
+              if(fill<.35)cost+=.29;
+              if(fill<.24)cost+=1.2;
+              if(!next.has(end)||next.get(end).cost>cost)
+                next.set(end,{cost,path:[...state.path,{row:list.slice(i,j),len,spread,extra}]});
+            }
+          }
+          prev=next;
+        }
+        return prev.get(list.length);
+      };
+      const shorter=rows.length>1?solve(rows.length-1):null;
+      const best=shorter&&shorter.cost<1?shorter:solve(rows.length);
+      if(best)rows=best.path;
     }
     function paint(y){
-      if(rows.length>1)wraps.push({key,natural,ratio:share(),count:tokens(rows.at(-1)),
-        lines:rows.map(r=>r.row.map(w=>w.str).join(' '))});
+      // Check physical length as well as percentage. In the wider ATS column,
+      // a four-word ending may be as long as most of a sidebar line.
+      if(rows.length>1||sep(rows[0].row[0])||sep(rows[0].row.at(-1))){
+        const tail=rows.at(-1),count=tokens(tail);
+        const reason=rows.some(r=>sep(r.row[0])||sep(r.row.at(-1)))?'Remove a dangling list separator':
+          rows.some(r=>tokens(r)<2)||share()<.35&&(count<3||tail.len<98)?'Rewrite the short line':
+          s.justify&&rows.slice(0,-1).some(r=>r.extra===undefined||r.extra>s.size*.21||r.extra<-.033*s.size)?
+            'Rephrase for even word spacing or regroup the list':'';
+        const dx=ats?0:s.x<189?sideX:mainX;
+        wraps.push({key,natural,ratio:share(),count,reason,
+          start:s.x+dx,end:s.end+dx,y,lead:s.lead,justify:!!s.justify,
+          fills:rows.map((r,i)=>r.len/cap(i)),
+          gaps:rows.map(r=>r.extra||0),
+          lines:rows.map(r=>r.row.map(w=>w.str).join(' '))});
+      }
       const run=(x,yy,word)=>'1 0 0 -1 '+num(x/.75)+' '+num(yy/.75)+' Tm\n'+word.wire;
       return rows.map(({row,len},i)=>{
         let x=i?s.indent||s.x:s.x,yy=y+i*(s.lead||0),room=s.end-x-len+track;
-        let ops='q\n'+(s.color||black)+' rg\nBT\n'+num(track/.75)+' Tc\n';
+        const {spread=0,extra=0}=rows[i];
+        let ops='q\n'+(s.color||black)+' rg\nBT\n'+num((track+spread)/.75)+' Tc\n';
         if(s.center)x+=room/2;
         if(!i && key==='bullet')ops+=run(s.marker??202.5,yy,measure([{ch:'•',id:5}]));
-        const extra=s.justify && i<rows.length-1 && row.length>1 ? (room/(row.length-1)<=s.size*.22 ? room/(row.length-1) : 0):0;
         for(let [pos,w] of row.entries()){
           ops+=run(x,yy,w);
           if(pos<row.length-1)ops+='<'+hex(fonts[w.chars.at(-1).id].ids[' '])+'> Tj\n';
-          x+=w.width+space(w)+extra;
+          x+=w.width+space(w)+extra+spread*(w.chars.length-1);
         }
         ops+='ET\nQ\n';
         return ops;
@@ -173,7 +218,7 @@ function compose(cv, assets, ats=false) {
     }
     col.push({k,b,gap,tighten});
   }
-  add('profile',cv.profile,143);
+  add('profile',cv.profile,146);
   const fields=contact.filter(k=>cv.contact[k].trim());
   if(fields.length)add('contact',cv.headings.contact,22,2);
   fields.forEach((k,i)=>add(k,cv.contact[k],i?16:18));
@@ -275,7 +320,7 @@ function compose(cv, assets, ats=false) {
       const body={x,end,size,lead:size*(compact?1.06:1.115),color:ink};
       function line(value,style={},before=0,weight=1,key='plain',href=null){
         if(!value)return;
-        const st={...body,...style},b=fresh(key,text(value,key),st);
+        const st={...body,justify:!style.one,...style},b=fresh(key,text(value,key),st);
         const gap=(rows.length?st.size*(compact?1.055:1.105):st.size+18)+before*(compact ? .63 : 1);
         total+=gap+b.dy;flex+=weight;
         rows.push({b,gap,weight,st,key,href});
@@ -297,7 +342,7 @@ function compose(cv, assets, ats=false) {
           (last.parts??=[]).push({uri,x:right-w,end:right});
         }
       }
-      line(cv.profile,{},4,1.3);
+      line(cv.profile,{},4,1.3,'summary');
       const section=k=>line(cv.headings[k],{size:size+1.15,bold:true,track:.7,color:navy,one:true},4,2,'section');
       for(const k of right){
         if(!cv[k].length)continue;
@@ -305,8 +350,8 @@ function compose(cv, assets, ats=false) {
         for(const [i,e] of cv[k].entries()){
           line(e.title,{bold:true,size:size+.45,color:e.link?navy:ink},i?2.75:1.75,1.25,'title',e.link);
           line([e.subtitle,e.grade].filter(Boolean).join('  |  '),{color:'0.17 0.24 0.26'},.25,.25);
-          if(e.courses?.length)line(e.courses.join(' · '));
-          if(e.thesis)line(e.thesis);
+          if(e.courses?.length)line(e.courses.join(' · '),{},0,1,'courses');
+          if(e.thesis)line(e.thesis,{},0,1,'thesis');
           for(const b of e.bullets||[])line(b,{x:x+9,indent:x+9,marker:x},.5,.65,'bullet');
         }
       }
@@ -314,7 +359,7 @@ function compose(cv, assets, ats=false) {
         if(!cv[k].length)continue;
         section(k);
         const pairs=cv[k].map(o=>'**'+o.title.replaceAll('**','')+'** · '+o.detail);
-        if(k==='skills')for(const v of pairs)line(v,{},.6,.6);
+        if(k==='skills')for(const v of pairs)line(v,{},.6,.6,'detail');
         else if(k==='languages')line(pairs.join('  |  '),{},1,.75);
         else for(const v of pairs)line(v,{},.45,.4);
       }
@@ -419,7 +464,9 @@ function compose(cv, assets, ats=false) {
   pdf+='xref\n0 '+count+'\n'+xref+'trailer\n<< /Size '+count+' /Root 3 0 R >>\nstartxref\n'+start+'\n%%EOF\n';
   const bytes=new Uint8Array(pdf.length);
   for(let i=0;i<bytes.length;i++)bytes[i]=pdf.charCodeAt(i);
-  return {bytes,reports,wraps};
+  const problems=wraps.filter(w=>w.reason).map(w=>
+    (ats?'ATS':'Signature')+' — '+w.reason+' near “'+w.lines[0].slice(0,42)+'…”');
+  return {bytes,reports,wraps,problems};
 }
 // Application-specific settings. Never persist them in the template or global state.
 function designFor(input={}){

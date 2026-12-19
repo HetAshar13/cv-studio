@@ -1,6 +1,6 @@
 {
   "name": "cv-studio",
-  "version": "1.0.0",
+  "version": "8.4.0",
   "private": true,
   "description": "Two one-page CV layouts and an offline editor from a single profile.",
   "engines": {

@@ -17,14 +17,16 @@ function generate(cv,page,base){
  if(!pdf.equals(Buffer.from(recovered.bytes)))throw Error('The saved editor and the PDF differ.');
  const ats=Buffer.from(linear.bytes);
  if(!ats.equals(Buffer.from(compose(embedded(html,'master'),embedded(html,'assets'),true).bytes)))throw Error('The saved editor and the ATS PDF differ.');
- return {pdf,ats,html,source:JSON.stringify(cv,null,2)+'\n',reports:result.reports};
+ return {pdf,ats,html,source:JSON.stringify(cv,null,2)+'\n',reports:result.reports,problems:[...result.problems,...linear.problems]};
 }
 function writeFiles(input,dest) {
  const file=path.resolve(input);
  if(!/\.json$/i.test(file)||!/\.pdf$/i.test(dest))throw Error('Use an input .json and a new output .pdf filename.');
  const cv=parseCV(read(file)),target=path.resolve(dest),dir=path.dirname(target),stem=target.slice(0,-4),name=path.basename(stem);
  if(!name||name.includes('<')||name.includes('>'))throw Error('Choose a short application filename.');
+ require('./profile.cjs').checkDraft(cv);
  const result=generate(cv,loadPage(),name);
+ if(result.problems.length)throw Error(result.problems.join('\n'));
  const same=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
  const files=[[target,result.pdf],[stem+'-ATS.pdf',result.ats],[stem+'.html',result.html]];
  if(!same(file,stem+'.json'))files.push([stem+'.json',result.source]);
@@ -51,7 +53,10 @@ if(require.main===module){
    const args=process.argv.slice(2);
    if(args.length===1 && args[0]==='--demo'){
      const sample=parseCV(read(path.join(root,'example.json')));
+     if(sample.photo||sample.name!=='Riley Chen'||sample.contact.email!=='riley@example.com')
+       throw Error('Restore the fictional demo before regenerating the tracked editor.');
      const demo=generate(sample,loadPage(),'Sample-CV');
+     if(demo.problems.length)throw Error(demo.problems.join('\n'));
      fs.writeFileSync(path.join(root,'cv-studio.html'),demo.html);
    }else if(args.length===2)writeFiles(...args);
    else throw Error('Usage: node scripts/build.cjs input.json output/Name.pdf');
