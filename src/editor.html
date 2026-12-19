@@ -52,6 +52,9 @@ input,textarea{overflow-wrap:anywhere}
 #status.error+iframe{visibility:hidden}
 #preview{max-width:100%}#view{min-width:0}
 #state{min-height:44px}
+#review{font-size:13px;margin-top:8px;line-height:1.45;color:#36535a}
+#review summary{cursor:pointer;font-weight:600}
+#reviews{max-height:14vh;overflow:auto;padding-right:6px;overflow-wrap:anywhere}
 @media(min-width:851px) and (max-width:1100px){header{padding:9px 16px}.actions{gap:4px}.actions button{font-size:12px;padding:8px}#file{width:128px}}
 @media(max-width:850px){.actions{justify-content:flex-start}.actions button{padding:8px;font-size:12px}#nav .row{gap:5px}#nav button{padding-inline:7px}#nav select{font-size:14px}}
 .switch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.switch .tools{display:flex;gap:0}.switch button{min-width:60px;font-size:13px;border-radius:0;padding:7px 12px}.switch button:first-child{border-radius:8px 0 0 8px}.switch button:last-child{border-radius:0 8px 8px 0}.switch button[aria-pressed=true]{background:#20555c;border-color:#20555c;color:white}#status{flex:1;min-width:160px}.stylePanel select{display:block;width:100%;margin-bottom:10px}.stylePanel h3{margin:14px 0 7px}.stylePanel h3:first-child{margin-top:0}.stylePanel p{margin:8px 0}.stylePanel input[type=color]{height:40px;width:62px;padding:4px;flex-shrink:0}.stylePanel .orderRow{border-bottom:1px solid var(--line);font-size:14px;padding:6px 0}.stylePanel .orderRow button{font-size:16px;padding:3px 11px}.stylePanel .add{margin:18px 0 6px}
@@ -63,7 +66,9 @@ input,textarea{overflow-wrap:anywhere}
 </header>
 <main>
  <aside>
-  <div id="nav"><div class="row"><select id="section" aria-label="Choose a CV section"></select><button id="undo" title="Undo last edit">Undo</button><button id="redo" disabled>Redo</button><button id="reset">Reset</button></div><p>Select a section to edit. Use **bold** or select text and press Ctrl+B.</p></div>
+  <div id="nav"><div class="row"><select id="section" aria-label="Choose a CV section"></select><button id="undo" title="Undo last edit">Undo</button><button id="redo" disabled>Redo</button><button id="reset">Reset</button></div><p>Select a section to edit. Use **bold** or select text and press Ctrl+B.</p>
+   <details hidden id="review"><summary id="reviewLabel"></summary><div id="reviews"></div></details>
+  </div>
   <div id="form"></div>
   <footer id="state">Save an editable copy to reopen your changes offline.</footer>
  </aside>
@@ -204,11 +209,19 @@ $('fit').onclick=()=>changeView(false);
 function preview(){
  clearTimeout(timer);
  try{
-  const {bytes,reports,problems}=compose(cv,assets,atsMode);
+  $('review').hidden=true;
+  const {bytes,reports,problems,review}=compose(cv,assets,atsMode);
+  $('reviews').replaceChildren();
+  if(review.length){
+   $('reviewLabel').textContent='Review short endings ('+review.length+')';
+   el($('reviews'),'p','Try saving a line or adding a verified detail. Keep official titles intact.');
+   for(const note of review)el($('reviews'),'p',note);
+   $('review').hidden=false;
+  }
   blob=new Blob([bytes],{type:'application/pdf'});
   const sparse=reports.filter(r=>r.remaining>10).map(r=>r.label.toLowerCase());
   const weak=problems[0];
-  status('1 page · A4 · '+(weak?weak+' · Export paused':sparse.length?'Room for more evidence in '+sparse.join(' and '):'Spacing balanced'));
+  status('1 page · A4 · '+(weak?weak+' · Export paused':sparse.length?'Room for more evidence in '+sparse.join(' and '):review.length?'Review short endings':'Spacing balanced'));
   if(navigator.pdfViewerEnabled!==false){
    let last=url;url=URL.createObjectURL(blob);$('preview').src=url+'#view='+zoom+'&toolbar=0&navpanes=0';
    if(last)setTimeout(()=>URL.revokeObjectURL(last),3000);
@@ -310,7 +323,7 @@ function draw(top=false){
  const pos=top?0:form.scrollTop;form.replaceChildren();count=0;pending=null;
  const k=section.value;
  if(k==='design'){showDesign();}else if(k==='profile'){
-  field(form,cv,'name');field(form,cv,'headline',false,'Target role');field(form,cv,'profile',true);
+  field(form,cv,'name');field(form,cv,'headline',false,'Target role (Signature only)');field(form,cv,'profile',true);
   const label=el(form,'label','Square RGB JPEG · optional · up to 300 KB');
   const pic=el(form,'input');pic.type='file';pic.accept='image/jpeg';pic.id='portrait';label.htmlFor=pic.id;
   pic.onchange=async()=>{
@@ -340,6 +353,7 @@ function draw(top=false){
  }else if(k==='contact'||k==='headings'){
   for(let key of Object.keys(master[k]))field(form,cv[k],key);
  }else{
+  if(k==='projects')el(form,'p','For an MSc thesis, use “MSc thesis | Topic”. Both layouts put the degree label first.');
   const list=cv[k],pair=['languages','skills','certificates'].includes(k),edu=k==='education';
   list.forEach((v,i)=>{
    let a=el(form,'div','','card'),h=el(a,'div','','row between');if(!i)a.style.cssText='margin-top:0;border:0;padding-top:0';
@@ -365,7 +379,7 @@ function download(data,ext){
  const u=URL.createObjectURL(data),a=el(document.body,'a');a.href=u;a.download=name()+ext;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
 $('pdf').onclick=()=>{if(blob)download(blob,atsMode?'-ATS.pdf':'.pdf');};
-$('save').onclick=()=>{pending=null;download(new Blob([JSON.stringify(cv,null,2)+'\n'],{type:'application/json'}),'.json');dirty=false;$('state').textContent='JSON download requested. Reopen that file to continue editing.';};
+$('save').onclick=()=>{pending=null;download(new Blob([JSON.stringify(normalizeProjects(cv),null,2)+'\n'],{type:'application/json'}),'.json');dirty=false;$('state').textContent='JSON download requested. Reopen that file to continue editing.';};
 $('editable').onclick=()=>{
  const page=makeEditor(pristine,cv,assets,name());
  download(new Blob([page],{type:'text/html;charset=utf-8'}),'.html');

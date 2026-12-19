@@ -2,6 +2,7 @@
 // All layout distances are in PDF points measured down from the top of the page.
 function compose(cv, assets, ats=false) {
   validateShape(cv);
+  cv=normalizeProjects(cv);
   if(!cv.education.length&&!cv.experience.length&&!cv.projects.length)throw Error('Include at least one main section.');
   const d=designFor(cv.design);
   const fonts=d.font==='Karla'?assets.fonts:assets.families[d.font];
@@ -101,7 +102,7 @@ function compose(cv, assets, ats=false) {
     }
     flush();
     if(s.one && rows.length>1)fail('Shorten '+key+' to fit a single line.');
-    // Plan from measured advances. Only the summary uses justification.
+    // Plan line breaks from measured glyph widths.
     // Keep word order, allow a shorter layout if it fits without crowding.
     const cap=i=>s.end-(i?s.indent||s.x:s.x)+track;
     const tokens=r=>r.row.filter(w=>!['|','·'].includes(w.str)).length;
@@ -326,23 +327,26 @@ function compose(cv, assets, ats=false) {
         rows.push({b,gap,weight,st,key,href});
       }
       line(cv.name,{size:21,bold:true,one:true,center:true},0,0);
-      line(cv.headline,{size:11,bold:true,color:navy,one:true,center:true},2,.6);
-      for(const group of [['phone','email','location','work'],['github','linkedin']]){
-        const row=group.filter(k=>cv.contact[k].trim());
-        if(!row.length)continue;
-        const vals=row.map(k=>text(cv.contact[k],k));
-        const st={size:size*.96,center:true,one:true};
-        const sep='  |  '.trim();
-        line(vals.join(' | '),st,1,.25);
+      // Preserve the full link targets while keeping the contact row compact.
+      const style={size:8.7,center:true,one:true,color:'0.17 0.26 0.28'};
+      const contacts=fields.map(k=>{
+        const value=text(cv.contact[k],k), uri=address(k,value);
+        const label=uri&&({github:'GitHub',linkedin:'LinkedIn'})[k]||value;
+        return {label,uri};
+      });
+      const measure=v=>fresh('contact',v,{...body,...style,end:1e6}).width;
+      const join=row=>row.map(c=>c.label).join(' · ');
+      const rowsOfContacts=contactRows(contacts, row=>measure(join(row)),end-x);
+      rowsOfContacts.forEach((row,index)=>{
+        line(join(row),style,index?2:6,.25);
         const last=rows.at(-1),start=(x+end-last.b.width)/2;
-        for(let i=0;i<row.length;i++){
-          const uri=address(row[i],vals[i]);if(!uri)continue;
-          const measure=v=>fresh('text',v,{...body,...st}).width;
-          const w=measure(vals[i]),right=start+measure(vals.slice(0,i+1).join(' | '));
-          (last.parts??=[]).push({uri,x:right-w,end:right});
-        }
-      }
-      line(cv.profile,{},4,1.3,'summary');
+        row.forEach(({label,uri},i)=>{
+          if(!uri)return;
+          const right=start+measure(join(row.slice(0,i+1)));
+          (last.parts??=[]).push({uri,x:right-measure(label),end:right});
+        });
+      });
+      line(cv.profile,{},11,1.3,'summary');
       const section=k=>line(cv.headings[k],{size:size+1.15,bold:true,track:.7,color:navy,one:true},4,2,'section');
       for(const k of right){
         if(!cv[k].length)continue;
@@ -386,7 +390,10 @@ function compose(cv, assets, ats=false) {
         const begin=x+b.width+8;
         if(begin<end)ops+=rule(begin,end,y-st.size*.33,.55,d.accent==='#55868C'?'0.59 0.72 0.72':rgb(accent.map(v=>.54+.46*v)));
       }
-      for(const p of parts||[])links.push({...p,y,h:st.size});
+      for(const p of parts||[]){
+        links.push({...p,y,h:st.size});
+        if(p.uri.startsWith('https:'))ops+=rule(p.x,p.end,y+1.6,.38,navy);
+      }
       if(href)links.push({uri:href,x,end:x+b.width,y,h:st.size});
       ops+=b.paint(y);y+=b.dy;
     }
@@ -466,7 +473,9 @@ function compose(cv, assets, ats=false) {
   for(let i=0;i<bytes.length;i++)bytes[i]=pdf.charCodeAt(i);
   const problems=wraps.filter(w=>w.reason).map(w=>
     (ats?'ATS':'Signature')+' — '+w.reason+' near “'+w.lines[0].slice(0,42)+'…”');
-  return {bytes,reports,wraps,problems};
+  const review=wraps.filter(w=>!w.reason&&w.ratio<.5).map(w=>
+    (ats?'ATS':'Signature')+' · '+Math.floor(100*w.ratio)+'% final line · '+w.lines[0].slice(0,44)+'…');
+  return {bytes,reports,wraps,problems,review};
 }
 // Application-specific settings. Never persist them in the template or global state.
 function designFor(input={}){
@@ -536,10 +545,37 @@ function validateShape(c) {
   }
  }
 }
+// Split only between complete fields. Prefer a single row, then the most
+// balanced pair, without shrinking type or hiding an unrecognized address.
+function contactRows(items,width,limit){
+  if(!items.length)return [];
+  if(width(items)<=limit)return [items];
+  let best,score=Infinity;
+  for(let i=1;i<items.length;i++){
+    const pair=[items.slice(0,i),items.slice(i)],sizes=pair.map(width);
+    const delta=Math.abs(sizes[0]-sizes[1]);
+    if(Math.max(...sizes)<=limit&&delta<score){best=pair;score=delta;}
+  }
+  if(!best)throw Error('Shorten the contact fields to fit two ATS rows.');
+  return best;
+}
+
+// Only move a standalone degree label. Never infer a qualification from
+// the subject, organization, education fields or a bare "thesis" title.
+function normalizeProjects(cv){
+  const label=/^M\.?Sc\.?\s+thesis$/i;
+  const projects=cv.projects.map(p=>{
+    const parts=p.title.split(/\s*\|\s*/);
+    if(!parts.some(part=>label.test(part.trim())))return p;
+    const topic=parts.map(part=>part.trim()).filter(part=>part&&!label.test(part));
+    return {...p,title:['MSc thesis',...topic].join(' | ')};
+  });
+  return {...cv,projects};
+}
 function parseCV(raw) {
  if(raw.length>500000)throw Error('Choose a CV JSON file under 500 KB.');
  const c=JSON.parse(raw.replace(/^\uFEFF/,''));
- validateShape(c);return c;
+ validateShape(c);return normalizeProjects(c);
 }
 function scriptData(what){return JSON.stringify(what).replace(/</g,'\\u003c');}
 function embedded(page,key,content){
@@ -550,8 +586,8 @@ function embedded(page,key,content){
 }
 function makeEditor(page,c,assets,filename){
  validateShape(c);
- page=embedded(page,'master',c);
+ page=embedded(page,'master',normalizeProjects(c));
  page=embedded(page,'assets',assets);
  return embedded(page,'basename',filename);
 }
-if(typeof module!=='undefined')module.exports={compose,parseCV,embedded,makeEditor,designFor};
+if(typeof module!=='undefined')module.exports={contactRows,normalizeProjects,compose,parseCV,embedded,makeEditor,designFor};

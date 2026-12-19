@@ -42,6 +42,12 @@ Use `update` with changed fields, or `retire`, `restore` or `delete` with only a
 3. Save a fresh UTF-8 JSON following example.json. Keep all six contact keys, using empty strings for unavailable fields. Omit irrelevant entries using empty arrays. Use the role as the headline and start the summary with relevant experience and one concrete achievement. Lead bullets with decisions and results, bolding a few short phrases with paired ** marks. Include the most relevant completed courses. Preserve supplied links and formatting preferences. Retain the same facts across both layouts.
 4. Use default styling for new applications unless the user asks for changes. Preserve intentional design choices on existing drafts. See README.md for available controls. Use only a photo the applicant supplied for this purpose. Reuse an existing photo field from the profile programmatically, never invent a portrait.
 
+## Headings and line use
+
+The target role appears only on Signature. Ensure the summary on its own identifies the focus and a concrete result. Keep the compact ATS contact row readable and check social link targets in both layouts. Leave any missing values blank.
+
+For a confirmed MSc thesis in Projects, start its title with `MSc thesis | ` followed by a concise topic. Preserve the official title under Education. Never infer the degree from the research subject. Keep other degree labels accurate and leave the project out when irrelevant or inactive.
+
 ## Build and check
 
 Run Node.js 20+ from the project root using a new destination for each application. No dependencies are required.
@@ -49,6 +55,8 @@ Run Node.js 20+ from the project root using a new destination for each applicati
 ~~~sh
 node scripts/build.cjs private/application.json output/Company-Role.pdf
 ~~~
+
+Check every short-ending suggestion from the builder in both layouts, including coursework and skill lists. Prefer at least half a line. Try saving a line by cutting repetition or use that space for a relevant verified detail. Leave a meaningful shorter line when the alternatives would change an official title or reduce clarity. Never add filler or unsupported keywords. Rebuild and check both layouts after each revision.
 
 Keep the last line natural in justified paragraphs. Group related skills, keep multiword names together and avoid manual line breaks or padding. If export pauses for spacing, refine the flagged sentence or reorder related list items. Preserve precise claims and numbers. Rebuild both versions until the checks pass.
 

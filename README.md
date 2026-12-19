@@ -1,4 +1,4 @@
-# CV Studio 8.4
+# CV Studio 8.5
 
 Give Codex or Antigravity your background once. For each vacancy, paste the job description and get a **Signature PDF**, an **ATS PDF**, an **editable HTML copy** and a recommendation on which PDF to submit. Both PDFs use the same facts and fit on one A4 page.
 
@@ -14,6 +14,15 @@ The examples feature **Riley Chen**, a fictional applicant. Your copy starts wit
 **Already cloned it and want to start immediately?** Open the clone in your local agent, attach your current CV and send the prompt below. You need Node.js 20 or newer. Review the saved profile, then jump to [your first application](#4-apply-for-a-job). For a named shortcut in both apps, follow steps 1 and 2.
 
 > Read and follow ./SKILL.md. Set up my attached CV as private/profile.json using only my information. Initialize the private library if missing and add verified evidence without duplicates. Build both previews in output/base/ and show me any missing details. Keep all personal files local and out of Git.
+
+### What changed in 8.5
+
+- **Simpler ATS header.** The Signature layout keeps the target role. ATS puts contact details directly beneath the name. If one row is too narrow, it breaks between fields. The summary should make the role clear on its own.
+- **Shorter links.** Use `github.com/username` and `@profile-slug` for compact entries. ATS displays clickable GitHub and LinkedIn labels for recognized addresses. Other text stays visible. Leave unused contact values empty.
+- **Thesis headings.** For a confirmed MSc thesis, use `MSc thesis | Topic` in Projects. Importing `Topic | MSc Thesis` moves the label to the front in both layouts and the saved copy. Other degrees, capstones and titles under Education are left alone.
+- **Line review.** Open **Review short endings** above the editing fields when it appears. Check Signature and ATS separately. The command-line build reports both layouts. The percentage shows how much of a wrapped field's last line is used. Below 50%, try a shorter phrase or add a verified method, scale or result that matters to the role. These suggestions allow export. A single-word ending or broken spacing still pauses export.
+
+If you already use CV Studio, save your JSON before upgrading. Open that JSON in the new editor and save a new editable copy. Previously downloaded HTML files keep their original code.
 
 ## 1. Set up your workspace
 

@@ -1,5 +1,5 @@
 'use strict';
-const {compose,parseCV,embedded,makeEditor}=require('../src/engine.cjs');
+const {normalizeProjects,compose,parseCV,embedded,makeEditor}=require('../src/engine.cjs');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(f,'utf8');
@@ -10,6 +10,7 @@ function loadPage(){
 }
 function generate(cv,page,base){
  const assets=embedded(page,'assets');
+ cv=normalizeProjects(cv);
  const result=compose(cv,assets),linear=compose(cv,assets,true);
  const html=makeEditor(page,cv,assets,base);
  const recovered=compose(embedded(html,'master'),embedded(html,'assets'));
@@ -17,7 +18,7 @@ function generate(cv,page,base){
  if(!pdf.equals(Buffer.from(recovered.bytes)))throw Error('The saved editor and the PDF differ.');
  const ats=Buffer.from(linear.bytes);
  if(!ats.equals(Buffer.from(compose(embedded(html,'master'),embedded(html,'assets'),true).bytes)))throw Error('The saved editor and the ATS PDF differ.');
- return {pdf,ats,html,source:JSON.stringify(cv,null,2)+'\n',reports:result.reports,problems:[...result.problems,...linear.problems]};
+ return {pdf,ats,html,source:JSON.stringify(cv,null,2)+'\n',reports:result.reports,review:[...result.review,...linear.review],problems:[...result.problems,...linear.problems]};
 }
 function writeFiles(input,dest) {
  const file=path.resolve(input);
@@ -45,6 +46,10 @@ function writeFiles(input,dest) {
  }
  for(const [f] of files)console.log(f);
  if(files.length===3)console.log('Retained editable input '+file);
+ if(result.review.length){
+   console.log('Review short endings. Save a line or add a relevant, verified detail.');
+   for(const note of result.review)console.log(note);
+ }
  for(const a of result.reports) console.log(a.label+' | last baseline '+a.baseline.toFixed(1)+' pt | '+(a.remaining>10?'Room for more evidence.':'balanced'));
 }
 

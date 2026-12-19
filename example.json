@@ -1,7 +1,7 @@
 {
   "name": "Riley Chen",
   "headline": "Data Analyst",
-  "profile": "I help dispatch teams track delays and plan the next shift. I used **SQL** models and **Power BI** to cut weekly reporting time from **four hours to 25 minutes**. I trained dispatchers to compare routes and find the causes of delays.",
+  "profile": "I help dispatch teams track delays and plan the next shift. My **SQL** and **Power BI** reports cut weekly preparation from **four hours to 25 minutes** per depot. I also trained dispatch teams to check how route schedules, daily volume and missed scans affected delivery times.",
   "contact": {
     "phone": "+1 202 555 0148",
     "email": "riley@example.com",
@@ -62,7 +62,7 @@
         "Databases",
         "Time Series"
       ],
-      "thesis": "**Capstone:** Compared seasonal forecasts with linear regression over 12 rolling validation windows to estimate weekly demand at grocery stores."
+      "thesis": "**Capstone:** Forecasting weekly grocery demand with seasonal models"
     }
   ],
   "experience": [
@@ -70,20 +70,20 @@
       "title": "Operations Data Analyst",
       "subtitle": "Example Parcel Cooperative · 2024 - Present",
       "bullets": [
-        "Replaced six spreadsheets with a **Power BI** delivery report. Weekly preparation fell from **four hours to 25 minutes**, freeing dispatchers to investigate late routes.",
-        "Joined scan events from **12 depots** in PostgreSQL. Checked duplicate tracking numbers and out-of-order scans before publishing each daily refresh.",
-        "Worked with route planners to define on-time delivery. Documented how to handle missed scans, split orders and parcels that crossed midnight.",
-        "Trained **18 dispatchers** to identify delays by depot and compare the latest week with a rolling four-week average before changing a route.",
-        "Introduced a reconciliation step that compared report totals with each depot manifest and surfaced missing files before the daily briefing."
+        "Replaced six spreadsheets with an interactive **Power BI** report that dispatchers could filter by route, depot and shift. Cut weekly preparation from **four hours to 25 minutes**, leaving time to investigate late routes.",
+        "Joined parcel scans from **12 depots** in PostgreSQL. Checked for duplicate tracking numbers and scans recorded out of sequence before each daily refresh. Sent exceptions to the team responsible for each route.",
+        "Agreed on delivery rules for missed scans and split orders with route planners.",
+        "Trained **18 dispatchers** to compare late deliveries against a rolling four-week average. Added filters for depot and day of the week so they could distinguish a recurring delay from a single missed pickup.",
+        "Checked report totals against depot manifests to catch missing files."
       ]
     },
     {
       "title": "Reporting Assistant",
       "subtitle": "Example Food Network · 2023 - 2024",
       "bullets": [
-        "Used **Python and pandas** to reconcile weekly inventory counts across eight sites. Flagged differences in units before staff placed new orders.",
-        "Created a delivery calendar in Excel so volunteers could see unfilled collection slots and coordinate pickup times with site managers before the next shift.",
-        "Worked with site managers to standardize product names. Reduced the weekly exception list from **62 items to 14** during a six-week pilot."
+        "Used **Python and pandas** to reconcile weekly inventory counts across eight sites. Flagged orders that mixed cases and individual units so staff could correct quantities before placing the next order with a supplier.",
+        "Built an Excel calendar to help volunteers find open collection slots.",
+        "Standardized product names with site managers and recorded alternative names in a shared Excel lookup table. This reduced the weekly list of unmatched inventory items from **62 to 14** during a six-week pilot."
       ]
     }
   ],
@@ -92,25 +92,25 @@
       "title": "Delivery reliability dashboard",
       "subtitle": "Independent project · 2025",
       "bullets": [
-        "Generated **50,000 synthetic deliveries** with different weekday and weekend patterns to test whether the dashboard highlighted the busiest routes.",
-        "Built a **dbt** model that kept the most recent valid scan for each parcel. Added tests for missing routes, duplicate events and invalid delivery dates.",
-        "Compared late delivery rates by volume band so a single late parcel would not distort comparisons between a local depot and a regional distribution center."
+        "Generated **50,000 synthetic deliveries** to test a route dashboard. Varied weekday and weekend volumes to check that a single late parcel would not distort comparisons between large and small depots.",
+        "Built a **dbt** model that kept the most recent valid scan for each parcel.",
+        "Tested for missing routes, duplicate events and invalid delivery dates."
       ]
     },
     {
       "title": "Demand forecasting study",
       "subtitle": "Example College · 2023",
       "bullets": [
-        "Compared a seasonal baseline with a **linear regression** model using 12 rolling validation windows. Measured errors in units so store managers could interpret the results.",
-        "Reported forecast errors separately for holidays and regular weeks. The comparison showed where additional calendar features were useful."
+        "Compared a seasonal baseline with **linear regression** over 12 rolling validation windows. Reported weekly forecast errors in units so store managers could see how many items they might run short of each week.",
+        "Compared holiday and regular weeks to test the value of calendar features."
       ]
     },
     {
       "title": "Community pantry map",
       "subtitle": "Volunteer project · 2023",
       "bullets": [
-        "Combined opening hours and transit schedules in **DuckDB** to identify neighborhoods where the last bus left before evening collection slots ended.",
-        "Published a printable map and a plain-language guide to evening pickup options for volunteers who could not access the interactive dashboard."
+        "Combined opening hours and transit schedules in **DuckDB** to find neighborhoods where the last bus left before evening collections ended. Marked earlier pickup options for volunteers traveling by bus.",
+        "Published a printable map for volunteers without dashboard access."
       ]
     }
   ],

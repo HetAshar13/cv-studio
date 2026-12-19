@@ -136,3 +136,72 @@ test('private context starts empty and protects changes from stale drafts',t=>{
  assert(!JSON.stringify(deleted).includes('Community pantry map'));
  assert(!JSON.stringify(deleted).includes('opening hours'));
 });
+
+test('ATS omits the role and preserves contact destinations with compact labels',()=>{
+ const c=copy();
+ c.contact.github='github.com/example';
+ c.contact.linkedin='@example';
+ const result=generate(c,page,'Contacts');
+ for(const b of [result.pdf,result.ats]){
+  for(const uri of ['https://github.com/example','https://linkedin.com/in/example',
+                  'mailto:riley@example.com','tel:+12025550148'])assert(b.includes(uri));
+ }
+ const other=generate({...c,headline:'Project Planner'},page,'Contacts');
+ assert.deepEqual(result.ats,other.ats);
+ assert(!result.pdf.equals(other.pdf));
+ const unknown=compose({...c,contact:{...c.contact,github:'Portfolio'}},assets,true);
+ assert(!Buffer.from(unknown.bytes).includes('https://github.com/example'));
+ assert(!Buffer.from(unknown.bytes).equals(result.ats));
+});
+
+test('ATS contact rows keep whole fields in order even when space is limited',()=>{
+ const {contactRows}=require('../src/engine.cjs');
+ const width=row=>row.join(' · ').length;
+ const fields=['abc','def','gh','ijkl'];
+ assert.deepEqual(contactRows([],width,10),[]);
+ assert.deepEqual(contactRows(fields,width,22),[fields]);
+ assert.deepEqual(contactRows(fields,width,10),[['abc','def'],['gh','ijkl']]);
+ assert.throws(()=>contactRows(fields,width,5),/contact fields/);
+});
+
+test('explicit MSc project labels move to the front once in both exports and the editor',()=>{
+ const c=copy();
+ c.projects.reverse();
+ c.projects[1].title='Forecasting | MSc Thesis';
+ const expected=copy();
+ expected.projects.reverse();
+ expected.projects[1].title='MSc thesis | Forecasting';
+ const result=generate(c,page,'Thesis');
+ assert.equal(c.projects[1].title,'Forecasting | MSc Thesis');
+ assert.deepEqual(parseCV(JSON.stringify(c)),expected);
+ assert.deepEqual(embedded(result.html,'master'),expected);
+ assert.deepEqual(JSON.parse(result.source),expected);
+ const normal=generate(expected,page,'Thesis');
+ assert(result.pdf.equals(normal.pdf)&&result.ats.equals(normal.ats));
+ c.projects[1].title='M.Sc. thesis | Forecasting | MSc thesis';
+ assert.deepEqual(parseCV(JSON.stringify(c)),expected);
+ for(const other of ['Thesis | Forecasting','MA thesis | Forecasting','Forecasting capstone','MSc thesis archive']){
+  c.projects[1].title=other;
+  assert.deepEqual(parseCV(JSON.stringify(c)),c);
+ }
+ c.projects=[];
+ assert.deepEqual(parseCV(JSON.stringify(c)),c);
+});
+
+test('short ending suggestions reflect measured widths without blocking export',()=>{
+ const generated=generate(sample,page,'Sample');
+ assert.deepEqual(generated.problems,[]);
+ const notes=[];
+ for(const ats of [false,true]){
+  const r=compose(sample,assets,ats);
+  const fields=r.wraps.filter(w=>w.ratio<.5);
+  assert.equal(fields.length,r.review.length);
+  for(const [i,w] of fields.entries()){
+   assert(r.review[i].startsWith(ats?'ATS':'Signature'));
+   assert(r.review[i].includes(Math.floor(100*w.ratio)+'%'));
+  }
+  notes.push(...r.review);
+ }
+ assert(notes.length);
+ assert.deepEqual(generated.review,notes);
+});
