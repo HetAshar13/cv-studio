@@ -1,70 +1,201 @@
 # CV Studio 8.4
 
-Edit a CV once and export two one-page PDFs. The **Signature** layout has a two-column design and an optional portrait. **ATS** gives the same information a single reading order without a photo. Every build includes an editable HTML copy you can reopen offline.
+Give Codex or Antigravity your background once. For each vacancy, paste the job description and get a **Signature PDF**, an **ATS PDF**, an **editable HTML copy** and a recommendation on which PDF to submit. Both PDFs use the same facts and fit on one A4 page.
 
-[Open the editor file](cv-studio.html) · [See the example profile](example.json) · [Use the AI skill](SKILL.md)
-
-![CV Studio running offline with an editable profile and live PDF preview](docs/editor.png)
-
-## Start in your browser
-
-1. Download the repository ZIP from **Code → Download ZIP** and extract it. Open **cv-studio.html** in Chrome or Edge. It works offline without an account or package installation.
-2. Replace the fictional profile using the section menu. Remove unused entries. Select text and press Ctrl+B or wrap it in `**` to emphasize a result.
-3. Choose **Save editable copy** to keep your work in a new HTML file. **Save JSON** produces a smaller profile for later imports and AI-assisted editing.
-4. Select **Signature** and choose **Export PDF**. Switch to **ATS** and export again. Check the preview after each change. Long content triggers an overflow warning instead of silently clipping the page.
-
-Use **Customize design** in the section menu to try a different font, adjust text size, switch the sidebar to the right, or move entire sections. **Restore original design** preserves your wording.
+[Set up the skill](#1-set-up-your-workspace) · [Add your profile](#3-add-your-own-profile) · [Tailor a CV](#4-apply-for-a-job) · [Update your background](#5-keep-your-profile-current) · [Browser only](#use-the-editor-without-an-agent) · [Troubleshooting](#troubleshooting)
 
 | Signature | ATS |
 |:---:|:---:|
-| [![Two-column CV with a teal sidebar](docs/demo.png)](docs/demo.png) | [![Single-column CV with linear reading order](docs/demo-ATS.png)](docs/demo-ATS.png) |
-| Direct review or a requested photo | Form-based applications or a photo-free submission |
+| [![Two columns with optional portrait](docs/demo.png)](docs/demo.png) | [![Single column with linear reading order](docs/demo-ATS.png)](docs/demo-ATS.png) |
+| Direct review or a requested photo | Application forms or a photo-free submission |
 
-Follow the employer’s instructions first. The ATS layout provides readable text in a single column. Actual parsing depends on the system receiving it.
+The examples feature **Riley Chen**, a fictional applicant. Your copy starts without any personal records.
 
-## Spacing checks
+**Already cloned it and want to start immediately?** Open the clone in your local agent, attach your current CV and send the prompt below. You need Node.js 20 or newer. Review the saved profile, then jump to [your first application](#4-apply-for-a-job). For a named shortcut in both apps, follow steps 1 and 2.
 
-Both layouts justify wrapped body text and keep the last line natural. Bullet continuations line up with the first word. Skill lists and coursework can use a line break in place of a separator. When a line would leave a word stranded or spaces would stretch too far, the editor pauses PDF export and identifies the text. Shorten the sentence, add a relevant detail or group related list items differently. JSON and editable HTML can still be saved while you revise.
+> Read and follow ./SKILL.md. Set up my attached CV as private/profile.json using only my information. Initialize the private library if missing and add verified evidence without duplicates. Build both previews in output/base/ and show me any missing details. Keep all personal files local and out of Git.
 
-## Tailor a CV with an AI assistant
+## 1. Set up your workspace
 
-Point a file-capable assistant to [SKILL.md](SKILL.md), supply your real profile and paste the job description. In a compatible skill manager, install the entire folder as `cv-studio`, keeping its assets and scripts together. The skill is optional. The editor and command line run independently.
+Use a local folder for **one applicant**. Review your AI provider’s data handling before sharing personal files. For the agent workflow, install [Git](https://git-scm.com/downloads), [Node.js 20 or newer](https://nodejs.org/en/download) and either Codex or Antigravity. Sign in to your chosen agent. No npm install or separate CV Studio API key is needed. The browser-only editor works without Git or Node.js.
 
-> Use $cv-studio with my profile and the vacancy below. Return both PDFs and editable HTML. Recommend one PDF for this application and tell me why. Keep any gaps in your reply.
+**New clone.** On GitHub, choose **Code → HTTPS** and copy the repository URL. While the repository is private, you need access and a Git client signed in to an authorized account. Open PowerShell or a macOS/Linux terminal in the folder where you want to keep your applications. Replace `PASTE_REPOSITORY_URL_HERE` with that URL.
 
-The assistant selects evidence and recommends a version. The local renderer handles layout and export. It does not call an AI service. Check the data handling terms of any assistant you choose before sharing your information.
+~~~sh
+git clone PASTE_REPOSITORY_URL_HERE my-cv/.agents/skills/cv-studio
+cd my-cv/.agents/skills/cv-studio
+node --version
+~~~
 
-## Optional private records
+**Already cloned or downloaded a ZIP?** Choose either route.
 
-For repeat applications, ask your assistant to follow the profile instructions in [SKILL.md](SKILL.md). For example, “Add my volunteer project from these notes” or “Retire my delivery dashboard from future CVs.” The local library starts empty. CV Studio ships only a fictional demo.
+- **Named skill in both apps.** Create the folders shown below. Move the entire existing clone or extracted folder into `my-cv/.agents/skills/` and name it `cv-studio`. Keep hidden files, including `.git` and `.gitignore`, and any existing private files together. Open a terminal in `cv-studio`. Check that `SKILL.md` is directly inside it.
+- **Use the existing folder.** Open your existing clone as the project in either app. Start each request with “Read and follow `./SKILL.md` in this folder.” Continue with step 3. This works even if the skill picker has no entry.
 
-- Use one checkout per applicant. The assistant can initialize the ignored `private/records.json` with `node scripts/profile.cjs init` and prepare revision-checked changes there.
-- A draft includes only the selected evidence. The command-line builder checks for known inactive titles, aliases and repository links. A human or assistant still needs to check paraphrases. The standalone editor cannot read local records.
-- Keep private records, change files, photos and exports out of commits. The editor embeds your selected application and any supplied portrait. Only send the intended PDF. Back up the private folder separately from the project. Deleting a record leaves old drafts, change files and backups intact.
+~~~text
+my-cv/                           ← open this folder in the agent
+└── .agents/skills/cv-studio/     ← run all remaining terminal commands here
+    ├── SKILL.md
+    ├── assets/   scripts/   src/
+    ├── cv-studio.html
+    ├── example.json
+    ├── private/                  ← created during setup
+    └── output/                   ← created on the first build
+~~~
 
-## Build from JSON
+The dot in `.agents` matters. Show hidden folders if needed. Keep this workspace separate from shared code repositories. A single workspace installation can serve both apps.
 
-With Node.js 20 or later, from the project root, run
+## 2. Open the skill in your agent
+
+| Agent | Open and invoke |
+| --- | --- |
+| **Codex** | Open `my-cv` as a local project, or start the Codex CLI from `my-cv`. Start a new chat. Type `$cv-studio` and select the skill. In the CLI or IDE extension, `/skills` also lists skills. If your desktop picker uses `@`, choose `cv-studio` there. [Codex skill guide](https://developers.openai.com/codex/skills/) |
+| **Antigravity** | Open `my-cv` as a local workspace. In the Antigravity App, type `/cv-studio` in the message box. In the standalone IDE, check **Customizations** for active skills and ask the agent to “Use the cv-studio skill.” [Antigravity skill guide](https://antigravity.google/docs/skills/) |
+
+**Check the connection.** After selecting the skill, send this in the chat.
+
+> Tell me which SKILL.md you loaded and whether scripts/build.cjs exists relative to it. Check my Node version. Do not generate a CV yet.
+
+For the named installation, the path should end in `cv-studio/SKILL.md`. In the prompts below, paths are relative to that file. If you use both apps, point them at the same workspace to keep a single profile.
+
+## 3. Add your own profile
+
+**The easiest route is to give the agent your current CV.** You do not need to write JSON.
+
+**1. Initialize the library.** In the terminal inside `cv-studio`, run the following once. If `private/records.json` already exists, skip `init` and run only `list`.
+
+~~~sh
+node scripts/profile.cjs init
+node scripts/profile.cjs list
+~~~
+
+**2. Gather your materials.** A new library shows revision 1 with empty lists. Create `private/sources/` and put your current CV there. Optionally add project notes, employment details, courses, certificates or a thesis summary. Without an existing CV, write a text file with your name, preferred contact details, education, dates, roles, contributions, results, tools, languages and links. Remove unnecessary IDs, signatures and confidential information.
+
+**3. Ask the agent to build your profile.** Select the skill as in step 2 or use the direct prompt from step 1, then paste this **one-time setup prompt**. If your agent cannot read ignored folders, attach the relevant files directly or paste their text.
+
+~~~text
+Set up my reusable profile for CV Studio. Work from the folder containing
+SKILL.md. Read my files in private/sources/ and any attachments. Use
+example.json only for its structure. Remove every fictional detail.
+
+Create private/profile.json as my editable base CV. Use only facts I supplied.
+Ask me about missing essentials or conflicting dates. Leave optional fields
+empty if unknown. Keep a supplied portrait only if I requested it.
+
+Use scripts/profile.cjs to add my verified projects, roles, courses and other
+evidence to private/records.json, including relevant details that do not fit
+on the base CV. Check existing IDs first and avoid duplicates. Show me what
+you saved and what still needs confirmation. Build a preview in output/base/
+and check both layouts. Do not edit tracked files, commit or submit anything.
+~~~
+
+**4. Check the first preview.** Confirm the name, contact details, dates, links and claims. Check that no demo details remain. Run `node scripts/profile.cjs list` to confirm that the expected entries are active. Ask the agent to save permanent corrections to the base CV and any affected records.
+
+| Local file | What it does |
+| --- | --- |
+| `private/profile.json` | Your reusable base CV. This is the filename used in these prompts. You or the assistant create it. Open it with **Open JSON** in the editor. |
+| `private/records.json` | Optional evidence library with more detail than one CV can hold. The assistant selects relevant active records. The PDF builder does not merge them into the CV automatically. |
+| `private/sources/` | Your supporting files. Keep only the material you want your assistant to use. |
+| `output/` | Separate files for each application. Editing a generated CV does not update the base profile. |
+
+**Prefer to enter the base CV yourself?** Follow the [browser instructions](#use-the-editor-without-an-agent), then save the downloaded JSON as `private/profile.json`. You can skip the library and ask the agent to use only that file, or ask it to populate the library from your sources later. Never import `records.json` into the editor.
+
+## 4. Apply for a job
+
+Reopen the same local workspace for each new chat. Type `$cv-studio` in Codex or `/cv-studio` in the Antigravity App. If you kept the original clone outside the skills directory, start with “Read and follow ./SKILL.md” instead. Paste the prompt below and replace the bracketed lines. Use the full vacancy text if a job link requires a login.
+
+~~~text
+Use my private/profile.json and active records if available. Tailor a fresh
+CV to the job below. Keep my base profile unchanged. Check both PDFs and
+return the Signature PDF, ATS PDF and editable HTML with a recommendation.
+Save the files in a new folder under output/. Flag any gaps in chat.
+
+Application channel: [online portal, direct email or unknown]
+Job description: [paste the full vacancy here]
+~~~
+
+For example, a build named `Acme-Analyst` produces four files in its destination folder.
+
+- `Acme-Analyst.pdf` is the two-column Signature CV.
+- `Acme-Analyst-ATS.pdf` is the single-column CV without a portrait.
+- `Acme-Analyst.html` lets you edit that application offline and export it again.
+- `Acme-Analyst.json` is the matching private draft for future revisions.
+
+Follow the employer’s instructions first. Send only the selected PDF unless the employer asks for something else. The assistant recommends a version in chat. It does not submit your application or guarantee how a hiring system will parse it.
+
+## 5. Keep your profile current
+
+Select the skill and describe the change in ordinary language. Specify whether the change is permanent or applies only to one job.
+
+| What you want | Example request |
+| --- | --- |
+| Add | “Add the project in these notes to my permanent records. Save my contribution, results and link.” |
+| Correct | “Update the dates of my internship in the library and base CV using this letter.” |
+| Skip once | “Leave the volunteer project out of this application only.” |
+| Retire | “Retire my delivery dashboard from future CVs and remove it from the base CV.” |
+| Restore | “Restore the delivery dashboard so it can be selected again.” |
+| Delete | “Delete the dashboard record permanently and remove its details from my base CV.” |
+
+Retiring is reversible. Deleting a record leaves its ID and hashed identifiers to help catch reuse. Old drafts, sources, change files and backups remain until you remove them separately. The command-line builder checks inactive names, aliases and links. The standalone editor cannot see your library.
+
+**Privacy and updates.** The renderer runs locally. Your AI provider may process the information you share. Git ignores `private/` and `output/` in this clone, but those folders are neither encrypted nor backed up by Git. Keep a secure backup before upgrading or moving machines. Never replace the tracked demo with a real CV. In a Git clone, check `git status --short` before updating with `git pull --ff-only`. Reopen the workspace after updating. A fresh clone will need your private files restored separately.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Skill missing | Open the parent `my-cv` folder. Check for an extra level such as `cv-studio/cv-studio-main/SKILL.md`. Start a new chat or restart the app. Use the direct `SKILL.md` prompt in step 1 if needed. |
+| Agent sees the fictional applicant | Point it to the correct `private/profile.json`. Check the skill path for a second installation. Never submit the sample. |
+| Node or script not found | Run `node --version` in the agent terminal. Use Node 20+ and the directory containing `SKILL.md` and `scripts/`. Restart the app after installing Node. |
+| Empty library or stale revision | Run `node scripts/profile.cjs list`. Ask the agent to reread the active records and prepare changes against the current revision. Initialization alone does not import a CV. |
+| Export paused | Reword the flagged line, shorten a long field or regroup related skills. Save the editable copy while revising. Recheck both layouts. |
+| Output already exists | Choose a fresh name or folder, such as `output/Acme-Analyst-v2/`. The builder protects earlier applications. |
+
+## Use the editor without an agent
+
+![CV Studio offline editor showing the fictional demo and PDF preview](docs/editor.png)
+
+1. Open the local **cv-studio.html** in Chrome or Edge. On GitHub, download and extract the ZIP first. The file works offline.
+2. Select **Name & profile**, then **Contact**. Replace the sample name, headline, summary and every contact field. The default portrait shows your initials. To add a photo, choose a square RGB JPEG up to 300 KB with location and camera metadata removed.
+3. Visit Education, Experience, Projects, Languages, Certificates and Skills. Replace or remove every fictional entry. Select text and press Ctrl+B for emphasis. Use **Customize design** only if you want to change the font, scale, color, sidebar or section order.
+4. Set the export filename to `profile`. Click **Save JSON** and **Save editable copy**. Check your browser’s downloads. To reuse this profile with the skill, place `profile.json` in the clone’s `private/` folder. Choose **Open JSON** to reload it later.
+5. Check the preview and choose **Signature → Export PDF**, then **ATS → Export PDF**. The downloaded HTML and JSON include your details and any portrait. Keep them private.
+
+## Command-line reference
+
+The assistant can run these commands for you. To build a draft yourself, run the following from the clone root. Use the first command for a fictional demo or the second for your own saved base CV.
 
 ~~~sh
 node scripts/build.cjs example.json output/sample.pdf
+node scripts/build.cjs private/profile.json output/my-cv.pdf
 ~~~
 
-This writes `sample.pdf`, `sample-ATS.pdf`, `sample.html` and `sample.json`. Use a fresh name on each run. Existing exports are protected. For real applications, save your own profile under `private/` and write generated files to `output/`. Both directories are ignored by Git.
+Both layouts justify wrapped body text and keep the last line natural. Bullet continuations line up with the first word. A line break may replace a separator between skills or courses. The builder checks both layouts before writing any files.
 
-### Verify the exported pages
+### Check the exported pages
 
-The command-line builder checks both layouts before writing any files. For an additional check of rendered text positions, install Python and PyMuPDF with `python -m pip install pymupdf`, then run
+For an optional second check, install Python and PyMuPDF. Run the verifier on the Signature PDF, keeping the ATS PDF, HTML and JSON beside it. Change the filename to match your build. Use `python3` if that is how Python is installed.
 
 ~~~sh
-python scripts/verify.py output/sample.pdf
+python -m pip install pymupdf
+python scripts/verify.py output/my-cv.pdf
 ~~~
 
-Keep both PDFs, the HTML and JSON together. The checker compares them with the current renderer, then measures word gaps, wrapped lines, indents, links and page bounds in both PDFs. It runs locally. Rebuild older exports before using a newer version of the checker.
+The verifier compares the files with the current renderer and measures gaps, alignment, links and page bounds. Rebuild older exports into a new destination before using a newer checker.
+
+### Manage records manually
+
+Use `node scripts/profile.cjs active` to see current evidence. To make a change, follow the [change file example](SKILL.md#optional-private-profile-maintenance) and save your own version as `private/change.json` with the current revision. Apply it once and check the result.
+
+~~~sh
+node scripts/profile.cjs apply private/change.json
+node scripts/profile.cjs list
+node scripts/profile.cjs check private/profile.json
+~~~
 
 ### Profile format
 
-Start with [example.json](example.json). Keep the contact keys and set unused values to empty strings. Leave unused section arrays empty. Use simple HTTPS project links. The six section arrays are education, experience, projects, languages, certificates and skills. Each entry can be edited directly in the browser.
+Use [example.json](example.json) as a structural reference. Keep the contact keys and set unused values to empty strings. Leave unused section arrays empty. Use simple HTTPS project links. The six section arrays are education, experience, projects, languages, certificates and skills. Each entry can be edited directly in the browser.
 
 Add an optional `design` object to the top level of your JSON. Each setting is independent.
 
@@ -84,7 +215,7 @@ Add an optional `design` object to the top level of your JSON. Each setting is i
 - Choose Karla, DejaVu Sans or DejaVu Serif. The embedded subsets cover Latin text and common symbols. Unsupported glyphs produce a message.
 - Use integer text scaling from 95 to 105 and a six-digit hex color dark enough for white lettering.
 - Order each group with its three keys exactly once. The ATS version stays single-column.
-- The signature uses initials by default. Select a square RGB JPEG up to 300 KB in **Name & profile** to replace them. Remove location and camera metadata first. The original JPEG bytes travel with the signature PDF, JSON and HTML.
+- A supplied JPEG is embedded as-is in the Signature PDF, JSON and HTML.
 - Both layouts target one A4 page. Shorten text when a field or page overflows. Preview both PDFs before submitting one.
 
 ## Development
