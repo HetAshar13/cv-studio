@@ -19,10 +19,10 @@ The examples feature **Riley Chen**, a fictional applicant. Your copy starts wit
 
 Use a local folder for **one applicant**. Review your AI provider’s data handling before sharing personal files. For the agent workflow, install [Git](https://git-scm.com/downloads), [Node.js 20 or newer](https://nodejs.org/en/download) and either Codex or Antigravity. Sign in to your chosen agent. No npm install or separate CV Studio API key is needed. The browser-only editor works without Git or Node.js.
 
-**New clone.** On GitHub, choose **Code → HTTPS** and copy the repository URL. While the repository is private, you need access and a Git client signed in to an authorized account. Open PowerShell or a macOS/Linux terminal in the folder where you want to keep your applications. Replace `PASTE_REPOSITORY_URL_HERE` with that URL.
+**New clone.** Open PowerShell or a macOS/Linux terminal in the folder where you want to keep your applications. Run the following commands to install CV Studio in a new local workspace.
 
 ~~~sh
-git clone PASTE_REPOSITORY_URL_HERE my-cv/.agents/skills/cv-studio
+git clone https://github.com/HetAshar13/cv-studio.git my-cv/.agents/skills/cv-studio
 cd my-cv/.agents/skills/cv-studio
 node --version
 ~~~
@@ -237,4 +237,8 @@ The first command regenerates the checked-in editor from the fictional example. 
 | `scripts/verify.py` | Optional inspection of both exported PDFs |
 | `test/` | Rendering, input validation, privacy and file protection tests |
 
-The sample profile is fictional. Never replace the committed example or demo with personal information. Review staged files before pushing. The fonts retain their respective [Karla](licenses/Karla.txt) and [DejaVu](licenses/DejaVu.txt) licenses.
+The sample profile is fictional. Never replace the committed example or demo with personal information. Review staged files before pushing.
+
+## License
+
+CV Studio is available under the [MIT License](LICENSE). The bundled fonts retain their own licenses. See the [Karla](licenses/Karla.txt) and [DejaVu](licenses/DejaVu.txt) notices.
