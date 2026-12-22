@@ -1,7 +1,7 @@
 'use strict';
 // A local agent tool. Input is data, never a command or a source path.
 const fs=require('node:fs'),path=require('node:path');
-const {facts,search,read,save,digest}=require('./search.cjs');
+const {facts,search,read,save,digest,terms}=require('./search.cjs');
 const registry=require('./profile.cjs');
 const root=path.resolve(__dirname,'..');
 const requireThat=(ok,msg)=>{if(!ok)throw Error(msg);};
@@ -55,7 +55,20 @@ function route(job,cfg){
  return approved.method;
 }
 // Show distinct projects first. A course title alone cannot demonstrate practice.
-function shortlist(items,ranking){
+function shortlist(items,ranking,anchor='',query=''){
+ // An explicit phrase from the duty is a tie-breaker, never a new fact.
+ const tokens=terms(anchor);
+ const allowed=new Set(terms(query));
+ requireThat(tokens.every(t=>allowed.has(t)),'Anchor must come from the requirement');
+ if(tokens.length){
+  const exact=new Set(items.filter(item=>{
+   const words=new Set(terms(item.text));
+   return tokens.every(t=>words.has(t));
+  }).map(item=>item.id));
+  const head=ranking.slice(0,12);
+  head.sort((a,b)=>Number(exact.has(b.id))-Number(exact.has(a.id)));
+  ranking=head.concat(ranking.slice(head.length));
+ }
  const index=new Map(items.map(x=>[x.id,x]));
  const seen=new Set(),first=[],rest=[],training=[];
  for(const hit of ranking){
@@ -78,7 +91,7 @@ function retrieve(job,dir=root,embed){
   const result=search(items,job.requirements,method,cache(dir),embed);
   requireThat(snapshot(dir).stamp===stamp,'Profile changed');
   if(!result.some(row=>row.length))return base;
-  return {...base,method,shortlists:result.map(row=>shortlist(items,row)),training:result.map(row=>row.filter(x=>items.some(i=>i.id===x.id&&['course','credential','education'].includes(i.kind))).slice(0,3))};
+  return {...base,method,shortlists:result.map((row,i)=>shortlist(items,row,job.anchors?.[i],job.requirements[i])),training:result.map(row=>row.filter(x=>items.some(i=>i.id===x.id&&['course','credential','education'].includes(i.kind))).slice(0,3))};
  }catch{
   fs.rmSync(cache(dir),{force:true});
   const latest=snapshot(dir);

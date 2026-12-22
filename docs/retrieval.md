@@ -30,6 +30,8 @@ The [quantized multilingual E5 small model](https://huggingface.co/Xenova/multil
 ```json
 {"family":"data-engineering","requirements":["Check duplicate deliveries","Track order processing time"],"trial":"keyword"}
 ```
+For ambiguous duties you can include an optional anchors array in the job file. Select one distinctive term or short phrase per duty directly from that duty, before viewing results. An empty string skips the hint. Among the first twelve candidates, exact matches in the achievement text take precedence. Check that the selected project actually covers the task. Generic word overlap such as “replay” across unrelated systems is insufficient. A mismatch on a main priority triggers a full-profile comparison.
+
 4. Check method and fallback before claiming a successful run. Keep the full active inventory available. Review shortlists, training and source records with scope. A null rank means the method did not rank this fact. Rank is not proof. For each requirement mark direct, transferable or gap. Abstain when the available facts cannot support it. Never upgrade simulations to deployments, team results to personal work or training to experience. Treat eligibility, current corrections and explicit exclusions as hard rules.
 5. For assisted runs, draft ordinary CV JSON and a separate private evidence map. Never put this map in the editor. Reference one or more current IDs per material claim. Example shape for a single field:
 ```json
