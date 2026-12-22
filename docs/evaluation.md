@@ -1,36 +1,58 @@
-# Testing and activation
+# Evaluation
 
-## Reproduce the small search experiment
+## What the public tests cover
 
-Run `npm test`, then follow [model setup](retrieval.md) and run `npm run benchmark -- --model`. Set CV_TEST_MODEL=1 when running tests to include real inference. The default tests are offline and the optional model test is explicitly skipped. Use a fresh clone for verification.
+The tests use fictional records and temporary directories. The two example layouts contain the same fictional applicant. The suite checks page layout, exports, privacy boundaries, record changes, search routing, stale reviews, training versus experience, evidence ownership and model fallback.
 
-Ten fictional facts each have one expected answer. Four queries use Italian. One local Windows CPU run with Node 24 and the pinned model produced the following results. Timings include process startup for the optional model. The script prints raw ranks and elapsed milliseconds.
+| Run | Result | What it checks |
+| --- | --- | --- |
+| `npm test` | 66 passed, 1 skipped | Default workflow without downloading a model |
+| `CV_TEST_MODEL=1` with the model installed | 67 passed | Includes real local embedding inference |
+| `npm run review-demo` | One supported edit, then zero queries | A weak description gains evidence and an already covered draft stays intact |
+| `npm run sample` and PDF verifier | Two one-page PDFs | Signature and ATS share the draft and match their editor |
 
-| Method | First | Top three | Mean reciprocal rank |
-|---|---:|---:|---:|
-| BM25 | 5/10 | 5/10 | 0.50 |
-| Multilingual E5 | 10/10 | 10/10 | 1.00 |
-| Combined | 10/10 | 10/10 | 1.00 |
+These results are for the v9.3 public implementation on Windows with Node.js 24.22.1. The [CI workflow](../.github/workflows/test.yml) also runs the offline suite on Linux and Windows with Node 20 and 24. The optional model job runs on manual dispatch.
 
-This tiny development set favors obvious semantic matches. It does not show a hybrid advantage over E5, prove better CVs or predict interview rates. Try new wording and deliberately unsupported queries. Inspect false matches separately. Search returns candidates. The writing agent must abstain on unsupported requirements.
+## Reproduce the checks
 
-## Evaluate a family locally
+Run in a fresh clone with Node 20+ and npm. The verifier also requires Python and PyMuPDF.
 
-Freeze the profile, duties, qualification gaps, accepted alternative evidence and model settings. Reserve three unseen jobs per family. For each, run three pairs alternating order with fresh contexts. Compare the current full profile to the candidate workflow. Keep separate forced retrieval examples so a fallback cannot inflate the retrieval score. Record the time from accepted job to both checked PDFs and editor, including retries. Report setup, cold and warm lookup, extra drafts, calls, storage and token usage separately where available.
-
-Use randomized labels. Have reviewers check opening relevance, eligibility, scope, metrics, contribution, links and layout. Mark a loss as -1, tie as 0 and candidate win as 1. Do not mark the same agent's self-review as independent. Keep reviewer reasons and actual measurements privately. Require a clear, repeatable benefit. Small pilots are evidence for a limited rollout only.
-
-The following abbreviated report shows one job and one run. It is intentionally insufficient for approval. Supply three different job IDs with three measured runs each, and a context string specific to the current setup.
-
-```json
-{"family":"bi","method":"hybrid","context":"client-model-language-config","safetyPassed":true,"resourcesReviewed":true,"jobs":[{"id":"job-a","heldOut":true,"runs":[{"valid":true,"hr":1,"technical":0,"originalMs":41000,"candidateMs":40400,"originalPriorities":["reporting"],"candidatePriorities":["reporting","validation"]}]}]}
+```sh
+npm test
+npm run review-demo
+npm run sample
+python -m pip install PyMuPDF
+python scripts/verify.py output/sample.pdf
 ```
 
-Use `node scripts/gate.cjs private/report.json` for a dry run. The tool evaluates supplied measurements. It cannot authenticate reviewer judgments. Only apply a reviewed report with `--apply`. A failed report demotes its family. A shared safety failure clears approvals. Recheck after changes to the agent, ranking, model or configuration. Unknown and mixed roles use the original method until separately tested.
+Use a fresh output name on repeat builds. The renderer protects existing files. To reproduce the multilingual retrieval experiment, follow the [model setup](retrieval.md#run-it), then run the following.
 
-- No reviewer loss, missing validity checks or lost stable priorities. Stability means a correctly scoped priority appeared in all three trials.
-- Median candidate/original duration at most 1.05 overall and 1.15 per job.
-- Win in two jobs by a majority of quality judgments, add stable coverage on two jobs, or improve median time by at least 10% on two jobs without an overall slowdown.
-- Require the same visual design, one page in both layouts, and equivalent editor exports. Block publication for leaked data, fabricated claims, broken recovery or renderer regressions.
+```sh
+npm run benchmark -- --model
+```
 
-See scripts/gate.cjs for exact rules. Local routing files contain no bundled approvals.
+To exercise model inference in the test suite, use `CV_TEST_MODEL=1 npm test` on macOS or Linux. In PowerShell, set `$env:CV_TEST_MODEL = "1"` and run `npm test`.
+
+## Retrieval experiment
+
+The [benchmark source](../scripts/benchmark.cjs) contains ten fictional facts and ten queries, four in Italian. Each query has one expected result. The benchmark compares the search methods directly. It bypasses the agent's decision to search.
+
+| Search method | Expected fact first | In top three | Mean reciprocal rank | One local run |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 | 5/10 | 5/10 | 0.50 | 3 ms |
+| Multilingual E5 | 10/10 | 10/10 | 1.00 | 3,764 ms |
+| Hybrid with reciprocal rank fusion | 10/10 | 10/10 | 1.00 | 3,647 ms |
+
+Times cover one batch of ten queries per method, including model startup where applicable. Hardware and runtime conditions affect these numbers. The small timing difference between E5 and hybrid is insufficient to rank their speed. Mean reciprocal rank averages the inverse rank of the correct fact, counting a missing result as zero.
+
+**What we learned.** The keyword method struggled with paraphrases and cross-language matches. E5 recovered the missing results. Hybrid tied E5 on this set. This experiment provides no evidence that fusion beat E5 or that any method improved hiring outcomes.
+
+## Does retrieval improve the final CV?
+
+A separate two-case retrospective compared earlier drafts, drafts after editorial review and the same drafts after selective retrieval. Only aggregate observations are reported here.
+
+- In one case the main requirements already had direct evidence. Search stayed off.
+- In the other, one of six suggested facts improved a supporting detail. The other five were discarded.
+- Neither change altered the author's simulated shortlist decision. The author also reviewed the drafts, so this was a self-review with familiar inputs.
+
+The private examples are excluded. This small exercise helps explain why search is selective. It cannot establish a general quality or speed improvement. For a stronger comparison, freeze the inputs, separate editorial changes from retrieval changes, measure total elapsed time and use independent reviewers who cannot see the labels.

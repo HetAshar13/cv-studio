@@ -10,16 +10,18 @@ const methods=['keyword','semantic','hybrid'];
 const configFile=dir=>path.join(dir,'private','routing.json');
 const cache=dir=>path.join(dir,'private','vectors.json');
 const config=dir=>fs.existsSync(configFile(dir))?read(configFile(dir)):{mode:'auto',approved:{}};
-const version='9.1.0-1';
+const version='9.3.0';
 function configure(dirs,mode){
  dirs=dirs.map(d=>fs.realpathSync(d));
- requireThat(['auto','original'].includes(mode),'Choose auto or original');
+ requireThat(['auto','original','selective'].includes(mode),'Choose auto, original or selective');
  const saved=dirs.map(d=>config(d));
  let done=0;
  try{
   for(const [i,d] of dirs.entries()){
-   save(configFile(d),{...saved[i],mode});done++;
-   requireThat(config(d).mode===mode,'Preference write failed');
+   const next=mode==='selective'?{...saved[i],mode:'original',review:'selective'}:
+    {...saved[i],mode,...(saved[i].review?{review:'off'}:{})};
+   save(configFile(d),next);done++;
+   requireThat(digest(config(d))===digest(next),'Preference write failed');
   }
  }catch(e){for(let i=0;i<done;i++)save(configFile(dirs[i]),saved[i]);throw e;}
 }
@@ -136,7 +138,7 @@ if(require.main===module){
   else if(cmd==='audit')console.log(audit(read(arg),read(extra)));
   else if(cmd==='decide')console.log(decide(read(arg)));
   else if(cmd==='status')console.log(JSON.stringify({version,...config(root)}));
-  else throw Error('Use query job.json, decide risks.json, audit cv.json map.json, status or mode original|auto');
+  else throw Error('Use query job.json, decide risks.json, audit cv.json map.json, status or mode original|selective|auto');
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
 module.exports={config,configure,route,decide,retrieve,audit,snapshot,version};

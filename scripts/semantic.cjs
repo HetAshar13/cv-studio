@@ -50,8 +50,8 @@ async function encoder(){
   return vectors;
  };
 }
-function vectors(payload){
- const data=execFileSync(process.execPath,[__filename,'worker'],{input:JSON.stringify(payload),timeout:30000,maxBuffer:64*1024*1024,stdio:['pipe','pipe','pipe']});
+function vectors(payload, timeout = 30000){
+ const data=execFileSync(process.execPath,[__filename,'worker'],{input:JSON.stringify(payload),timeout,maxBuffer:64*1024*1024,stdio:['pipe','pipe','pipe']});
  return JSON.parse(data);
 }
 if(require.main===module)(async()=>{

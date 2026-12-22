@@ -1,8 +1,8 @@
 {
   "name": "cv-studio",
-  "version": "9.1.0",
+  "version": "9.3.0",
   "private": true,
-  "description": "Two one-page CV layouts and an offline editor from a single profile.",
+  "description": "Agent-assisted CV tailoring, selective local retrieval and two PDF layouts from one editable draft.",
   "engines": {
     "node": ">=20"
   },
@@ -11,6 +11,7 @@
     "benchmark": "node scripts/benchmark.cjs",
     "test": "node --test",
     "demo": "node scripts/build.cjs --demo",
-    "sample": "node scripts/build.cjs example.json output/sample.pdf"
+    "sample": "node scripts/build.cjs example.json output/sample.pdf",
+    "review-demo": "node scripts/review-demo.cjs"
   }
 }
