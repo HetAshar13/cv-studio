@@ -17,5 +17,11 @@
 !docs/*.png
 .env*
 node_modules/
+!scripts/runtime/package.json
+!scripts/runtime/package-lock.json
+*.onnx
+*.sqlite*
+*.log
+*.jsonl
 .DS_Store
 __pycache__/

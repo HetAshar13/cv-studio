@@ -1,4 +1,30 @@
-# CV Studio 8.5
+# CV Studio 9.0
+
+**A CV writing skill with optional local retrieval.** Compare full-profile drafting, keyword search and multilingual semantic search. Keep the final wording under the applicant’s control.
+
+[Try retrieval](docs/retrieval.md) · [Benchmark and rollout rules](docs/evaluation.md) · [Run the tests](.github/workflows/test.yml)
+
+```mermaid
+flowchart LR
+  A[Selected sources] --> B[Active profile]
+  C[Job requirements] --> D{Approved role or trial?}
+  B --> E[Local evidence search]
+  D -->|Yes| E
+  D -->|No| F[Full profile]
+  B --> F
+  E --> G[Writing agent]
+  F --> G
+  G --> H[Check claims and layout]
+  H --> I[Two PDFs and editor]
+```
+
+### New in 9.0
+
+- Rank individual achievements using BM25 and optional multilingual E5. Keep source references private.
+- Import corrections through the existing record library. Compare difficult drafts and switch back on request.
+- Test each role before activation. A clean clone defaults to the full-profile method. No model or API key is needed for the original builder.
+- Try the fictional search benchmark with `npm run benchmark` after cloning. The usual application flow follows.
+
 
 Give Codex or Antigravity your background once. For each vacancy, paste the job description and get a **Signature PDF**, an **ATS PDF**, an **editable HTML copy** and a recommendation on which PDF to submit. Both PDFs use the same facts and fit on one A4 page.
 

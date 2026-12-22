@@ -92,6 +92,8 @@ function commit(change,mirrors){
   }
   const bytes=fs.readFileSync(file(root));
   const next=apply(current(),change);
+  // Remove derived data before replacing either source.
+  for(const f of paths)fs.rmSync(path.join(path.dirname(f),'vectors.json'),{force:true});
   const updated=Buffer.from(JSON.stringify(next,null,2)+'\n');
   for(const f of paths){
    check(fs.readFileSync(f).equals(bytes),'Divergent profile. Reconcile before syncing '+f);
