@@ -11,6 +11,8 @@ Use paths relative to this file. Keep personal inputs and outputs outside the tr
 
 Read docs/retrieval.md before drafting or maintaining a profile. Use the role gate before loading any optional model. Apply the full-profile workflow below for original mode and all unapproved families. An explicit trial or A/B request follows the comparison contract in the guide. Never include the private evidence map in a deliverable.
 
+For ordinary applications use the original full-profile workflow first. Keep the valid baseline immutable. Follow the default supplement section of docs/retrieval.md once during final review. Run only node scripts/supplement.cjs suggest private/draft.json private/posting.txt for the suggestions. Require verified evidence, no loss for either reviewer and a clear gain for at least one. Use the consider command for at most one insertion. Any uncertainty, time pressure, failure or tie keeps the baseline. Never reorder or rewrite the draft based on retrieval. Omit the supplement for explicit original-only requests and forced full retrieval comparisons. Full semantic and hybrid methods stay behind explicit requests or separately approved gates.
+
 ## Optional private profile maintenance
 
 Handle plain-language profile changes separately from editing one application. A request to skip something for one vacancy leaves the permanent library unchanged. Use one applicant per workspace. For a permanent change, initialize the missing library once with `node scripts/profile.cjs init`. Read `node scripts/profile.cjs active` and `node scripts/profile.cjs list` to resolve IDs and the current revision. Never populate records from the demo.

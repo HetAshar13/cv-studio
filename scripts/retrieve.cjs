@@ -10,7 +10,7 @@ const methods=['keyword','semantic','hybrid'];
 const configFile=dir=>path.join(dir,'private','routing.json');
 const cache=dir=>path.join(dir,'private','vectors.json');
 const config=dir=>fs.existsSync(configFile(dir))?read(configFile(dir)):{mode:'auto',approved:{}};
-const version='9.0.0-1';
+const version='9.1.0-1';
 function configure(dirs,mode){
  dirs=dirs.map(d=>fs.realpathSync(d));
  requireThat(['auto','original'].includes(mode),'Choose auto or original');
@@ -139,4 +139,4 @@ if(require.main===module){
   else throw Error('Use query job.json, decide risks.json, audit cv.json map.json, status or mode original|auto');
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
-module.exports={configure,route,decide,retrieve,audit,snapshot,version};
+module.exports={config,configure,route,decide,retrieve,audit,snapshot,version};

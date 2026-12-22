@@ -67,4 +67,4 @@ if(require.main===module){
    else throw Error('Usage: node scripts/build.cjs input.json output/Name.pdf');
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
-module.exports={loadPage,generate,writeFiles};
+module.exports={compose,embedded,loadPage,generate,writeFiles};

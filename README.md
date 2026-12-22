@@ -1,4 +1,4 @@
-# CV Studio 9.0
+# CV Studio 9.1
 
 **A CV writing skill with optional local retrieval.** Compare full-profile drafting, keyword search and multilingual semantic search. Keep the final wording under the applicant’s control.
 
@@ -7,16 +7,19 @@
 ```mermaid
 flowchart LR
   A[Selected sources] --> B[Active profile]
-  C[Job requirements] --> D{Approved role or trial?}
-  B --> E[Local evidence search]
-  D -->|Yes| E
-  D -->|No| F[Full profile]
+  C[Job requirements] --> F[Full profile draft]
   B --> F
-  E --> G[Writing agent]
-  F --> G
-  G --> H[Check claims and layout]
-  H --> I[Two PDFs and editor]
+  F --> G[Optional local evidence check]
+  G --> D{Verified gain and both layouts fit?}
+  D -->|Yes| E[One short insertion]
+  D -->|No| H[Original draft]
+  E --> I[Check both PDFs and editor]
+  H --> I
 ```
+
+### New in 9.1
+
+The agent writes one CV from the full profile. During review, local BM25 search can flag a missing job-specific detail from a selected entry. A verified addition must preserve the baseline wording, the existing numbers and the line count in both layouts. The original wins ties. Ask for “original only” to skip this step. [Review workflow and limits](docs/retrieval.md#default-for-ordinary-applications).
 
 ### New in 9.0
 
